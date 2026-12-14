@@ -137,7 +137,7 @@ export const Header: React.FC<{
       >
         <a href="#/" className="brand" onClick={(e) => navigate(e, 'inicio')}>
           <span className="brand-symbol" aria-hidden="true">
-            <img src="/brand/algebrapy-logo.svg" alt="" width="38" height="38" />
+            <img src="/brand/algebrapy-logo.png" alt="" width="38" height="38" />
           </span>
           <span>
             <strong>AlgebraPy</strong>

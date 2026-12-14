@@ -8,15 +8,10 @@
   "theme_color": "#eef3f6",
   "icons": [
     {
-      "src": "/brand/algebrapy-logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/brand/algebrapy-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/brand/fcc-logo.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png"
     }
   ]
 }
