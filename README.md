@@ -1,5 +1,7 @@
 # AlgebraPy
 
+**[Abrir AlgebraPy →](https://algebrapy.jorgesm03047.workers.dev)**
+
 **Explora el Álgebra Superior Aplicada (FCCA 002) paso a paso.** AlgebraPy es un laboratorio web interactivo basado en la arquitectura y diseño de LinearPy, adaptado al programa de la Facultad de Ciencias de la Computación (BUAP).
 
 [Ver condiciones de uso](TERMINOS-DE-USO.md)
