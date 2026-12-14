@@ -10,6 +10,7 @@ import {
   ModuleHeading,
   Note,
   Result,
+  StudyGuide,
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
@@ -189,6 +190,17 @@ export function SistemasModule(props: ModuleProps) {
                       </Note>
                     )}
                   </Result>
+                  <StudyGuide
+                    title="Resolver un sistema con Gauss-Jordan"
+                    summary="Transformamos la matriz aumentada [A | b] mediante operaciones elementales por fila hasta leer directamente cada incógnita."
+                    formula="AX = b \iff [A \mid b] \xrightarrow{\text{Gauss-Jordan}} [\operatorname{RREF}(A) \mid b']"
+                    steps={[
+                      'Escribe los coeficientes en la matriz A y los términos independientes en la columna b.',
+                      'Reduce por filas hasta obtener pivotes iguales a 1 y ceros arriba y abajo de cada pivote.',
+                      'Aplica el teorema de Rouché–Frobenius: si aparece una fila [0 … 0 | c] con c ≠ 0, es incompatible; si el rango iguala las incógnitas, la solución es única; si es menor, asigna parámetros a las variables libres.',
+                    ]}
+                    tip="Error común: olvidarte de aplicar las operaciones de fila también a la columna aumentada b."
+                  />
                   <StepAccordion steps={gaussData.system.reduction.steps} />
                 </>
               ))}
@@ -211,6 +223,18 @@ export function SistemasModule(props: ModuleProps) {
                     </div>
                     <Latex math={cramerData.solutionLatex} block />
                   </Result>
+                  <StudyGuide
+                    title="Resolver un sistema con la regla de Cramer"
+                    summary="Cramer obtiene cada incógnita como el cociente entre dos determinantes: el de la matriz modificada y el determinante del sistema."
+                    formula="x_{j} = \frac{\det(A_{j})}{\det(A)},\qquad \det(A) \neq 0"
+                    steps={[
+                      'Verifica que el sistema sea cuadrado (mismas ecuaciones que incógnitas) y calcula Δ = det(A).',
+                      'Si Δ = 0, la regla de Cramer no se puede usar: cambia al método de Gauss-Jordan.',
+                      'Para cada incógnita xⱼ, construye Aⱼ sustituyendo la columna j de A por el vector b y calcula Δⱼ = det(Aⱼ).',
+                      'Divide Δⱼ entre Δ para obtener el valor exacto de xⱼ.',
+                    ]}
+                    tip="Error común: sustituir una fila en lugar de una columna al construir Aⱼ."
+                  />
                   <StepAccordion steps={cramerData.steps} />
                 </>
               ))}

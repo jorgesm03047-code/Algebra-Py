@@ -14,6 +14,7 @@ import {
   ModuleHeading,
   Note,
   Result,
+  StudyGuide,
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
@@ -327,6 +328,17 @@ export function InduccionModule(props: ModuleProps) {
               <Result label={proof.title} math={proof.statementLatex}>
                 <Latex math={proof.checkLatex} block />
               </Result>
+              <StudyGuide
+                title="Demostrar una proposición por inducción matemática"
+                summary="La inducción prueba que una afirmación P(n) vale para todos los naturales como una fila infinita de fichas de dominó."
+                formula="P(1) \;\land\; \bigl(P(k) \Rightarrow P(k+1)\bigr) \;\Longrightarrow\; \forall n \in \mathbb{N},\; P(n)"
+                steps={[
+                  'Caso base: sustituye el valor inicial (usualmente n = 1) en ambos lados y verifica que se cumpla.',
+                  'Hipótesis inductiva: supone explícitamente que la fórmula es verdadera para un natural arbitrario n = k.',
+                  'Paso inductivo: parte del lado izquierdo para k + 1, separa el término de la hipótesis y usa álgebra hasta llegar exactamente al lado derecho con k + 1.',
+                ]}
+                tip="Error común: probar solo con 2 o 3 números (eso verifica casos, no demuestra) o asumir lo que quieres probar para k + 1."
+              />
               <StepAccordion title="Demostración por inducción" steps={proof.steps} />
             </>
           )}
@@ -339,6 +351,27 @@ export function InduccionModule(props: ModuleProps) {
                 <Result label="Resultado exacto" math={series.notationLatex}>
                   <p className="result-footnote">{series.terms.length} términos evaluados</p>
                 </Result>
+                <StudyGuide
+                  title={
+                    s.sumKind === 'sumatoria'
+                      ? 'Evaluar una sumatoria (Σ)'
+                      : 'Evaluar una productoria (Π)'
+                  }
+                  summary="El índice k recorre todos los enteros desde el límite inferior hasta el superior; en cada paso se evalúa el término general y se acumula."
+                  formula={
+                    s.sumKind === 'sumatoria'
+                      ? '\\sum_{k=a}^{b} f(k) = f(a) + f(a+1) + \\cdots + f(b)'
+                      : '\\prod_{k=a}^{b} f(k) = f(a) \\cdot f(a+1) \\cdots f(b)'
+                  }
+                  steps={[
+                    'Identifica el límite inferior a, el límite superior b y la expresión general f(k).',
+                    'Sustituye k = a, a + 1, …, b para generar la lista completa de términos.',
+                    s.sumKind === 'sumatoria'
+                      ? 'Suma todos los términos generados (o aplica fórmulas cerradas si a = 1).'
+                      : 'Multiplica todos los factores generados.',
+                  ]}
+                  tip="Error común: contar mal cuántos términos hay; de a hasta b siempre existen (b − a + 1) términos."
+                />
                 <StepAccordion steps={series.steps} />
               </>
             ))}
@@ -380,6 +413,17 @@ export function InduccionModule(props: ModuleProps) {
                     ))}
                   </div>
                 </Result>
+                <StudyGuide
+                  title="Expandir (a + b)ⁿ con Pascal y el teorema del binomio"
+                  summary="Cada término del desarrollo combina un coeficiente binomial C(n, k) con potencias cuya suma de exponentes siempre es n."
+                  formula="(a + b)^{n} = \sum_{k=0}^{n} \binom{n}{k} a^{n-k} b^{k},\qquad \binom{n}{k} = \frac{n!}{k!(n-k)!}"
+                  steps={[
+                    'Construye el triángulo de Pascal hasta la fila n (cada número es la suma de los dos que tiene encima) o usa C(n, k).',
+                    'Para k = 0, 1, …, n, disminuye el exponente de a desde n hasta 0 mientras aumentas el de b desde 0 hasta n.',
+                    'Multiplica cada coeficiente binomial por a^(n−k)·b^k y suma los n + 1 términos.',
+                  ]}
+                  tip="Error común: escribir (a + b)ⁿ = aⁿ + bⁿ olvidando los términos cruzados."
+                />
                 <StepAccordion steps={binomial.steps} />
               </>
             ))}
@@ -396,6 +440,17 @@ export function InduccionModule(props: ModuleProps) {
                     Recurrencia H(n) = 2H(n − 1) + 1 con H(1) = 1 · Complejidad O(2ⁿ)
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Resolver la recurrencia de la Torre de Hanoi"
+                  summary="Para mover n discos de A a C debes resolver primero el problema con n − 1 discos dos veces, más un movimiento para el disco mayor."
+                  formula="H(1) = 1,\qquad H(n) = 2H(n-1) + 1 = 2^{n} - 1"
+                  steps={[
+                    'Mueve los n − 1 discos superiores de la varilla A a la auxiliar B (esto toma H(n − 1) pasos).',
+                    'Mueve el disco más grande (disco n) directamente de A a C (1 paso).',
+                    'Mueve los n − 1 discos de B a C (otros H(n − 1) pasos) y verifica por inducción que 2(2ᵏ − 1) + 1 = 2ᵏ⁺¹ − 1.',
+                  ]}
+                  tip="Al aumentar solo 1 disco, el número de movimientos prácticamente se duplica."
+                />
                 <StepAccordion
                   title="Demostración y secuencia de movimientos"
                   steps={[
@@ -407,6 +462,17 @@ export function InduccionModule(props: ModuleProps) {
                         'H(1) = 1,\\qquad H(n) = 2H(n-1) + 1',
                         'H(k+1) = 2(2^{k} - 1) + 1 = 2^{k+1} - 1',
                       ],
+                    },
+                    {
+                      title: 'Evaluación paso a paso desde n = 1',
+                      detail: 'Cada término duplica al anterior y suma 1.',
+                      math: Array.from({ length: Math.min(s.recurrenceN, 8) }, (_, idx) => {
+                        const k = idx + 1;
+                        if (k === 1) return 'H(1) = 1';
+                        const prev = (1n << BigInt(k - 1)) - 1n;
+                        const curr = (1n << BigInt(k)) - 1n;
+                        return `H(${k}) = 2(${prev}) + 1 = ${curr}`;
+                      }),
                     },
                     {
                       title:
@@ -436,15 +502,33 @@ export function InduccionModule(props: ModuleProps) {
                       : 'Casos base F(0) = 0 y F(1) = 1'}
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Calcular términos de Fibonacci por recurrencia"
+                  summary="Cada término a partir de F(2) se obtiene sumando los dos términos inmediatamente anteriores."
+                  formula="F_{0} = 0,\quad F_{1} = 1,\quad F_{n} = F_{n-1} + F_{n-2}"
+                  steps={[
+                    'Fija los dos casos base F(0) = 0 y F(1) = 1.',
+                    'Calcula iterativamente cada nuevo término sumando los dos previos.',
+                    'Comprueba que el cociente F(n)/F(n−1) se acerca a la razón áurea φ = (1 + √5)/2.',
+                  ]}
+                  tip="En programación, calcular F(n) recursivamente sin memorización repite subproblemas y crece exponencialmente."
+                />
                 <StepAccordion
-                  title="Términos de la sucesión"
+                  title="Términos de la sucesión paso a paso"
                   steps={[
                     {
                       title: 'Definición recursiva',
                       math: ['F_{0} = 0,\\quad F_{1} = 1,\\quad F_{n} = F_{n-1} + F_{n-2}'],
                     },
                     {
-                      title: `Términos desde F(0) hasta F(${s.recurrenceN})`,
+                      title: 'Construcción iterativa de cada término',
+                      math: fib.slice(2, Math.min(fib.length, 12)).map((val, idx) => {
+                        const k = idx + 2;
+                        return `F_{${k}} = F_{${k - 1}} + F_{${k - 2}} = ${fib[k - 1]} + ${fib[k - 2]} = ${val}`;
+                      }),
+                    },
+                    {
+                      title: `Lista completa hasta F(${s.recurrenceN})`,
                       detail: fib.map((v, i) => `F(${i}) = ${v}`).join(', '),
                       tone: 'result',
                     },

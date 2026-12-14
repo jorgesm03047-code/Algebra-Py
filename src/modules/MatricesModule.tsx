@@ -24,6 +24,7 @@ import {
   ModuleHeading,
   Note,
   Result,
+  StudyGuide,
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
@@ -397,6 +398,57 @@ export function MatricesModule(props: ModuleProps) {
                   <Result label="Resultado exacto" math={binaryData.label}>
                     <p className="result-footnote">Tipos detectados en A: {tagsA.join(' · ')}</p>
                   </Result>
+                  <StudyGuide
+                    title={
+                      s.binaryOp === 'producto'
+                        ? 'Multiplicar dos matrices'
+                        : s.binaryOp === 'transpuesta'
+                          ? 'Calcular la transpuesta'
+                          : s.binaryOp === 'escalar'
+                            ? 'Multiplicar una matriz por un escalar'
+                            : 'Sumar o restar matrices'
+                    }
+                    summary={
+                      s.binaryOp === 'producto'
+                        ? 'Cada entrada (i, j) del producto AB es el producto punto de la fila i de A con la columna j de B.'
+                        : s.binaryOp === 'transpuesta'
+                          ? 'La transpuesta intercambia las filas de la matriz por columnas sin alterar el orden de los elementos.'
+                          : s.binaryOp === 'escalar'
+                            ? 'Se multiplica cada una de las entradas de la matriz por el mismo número escalar k.'
+                            : 'Solo se pueden sumar o restar matrices del mismo tamaño operando entradas en la misma posición.'
+                    }
+                    formula={
+                      s.binaryOp === 'producto'
+                        ? '(AB)_{ij} = \\sum_{k=1}^{p} a_{ik}\\,b_{kj}'
+                        : s.binaryOp === 'transpuesta'
+                          ? '(A^{T})_{ij} = a_{ji}'
+                          : s.binaryOp === 'escalar'
+                            ? '(kA)_{ij} = k\\,a_{ij}'
+                            : '(A \\pm B)_{ij} = a_{ij} \\pm b_{ij}'
+                    }
+                    steps={
+                      s.binaryOp === 'producto'
+                        ? [
+                            'Comprueba que el número de columnas de A coincida con el número de filas de B.',
+                            'El resultado tendrá tantas filas como A y tantas columnas como B.',
+                            'Para cada posición (i, j), multiplica par a par la fila i de A con la columna j de B y suma.',
+                          ]
+                        : s.binaryOp === 'transpuesta'
+                          ? [
+                              'Toma la primera fila de A y escríbela verticalmente como la primera columna de Aᵀ.',
+                              'Repite el proceso con cada fila restante de A.',
+                            ]
+                          : [
+                              'Comprueba las dimensiones antes de operar.',
+                              'Aplica la operación entrada por entrada conservando fracciones exactas.',
+                            ]
+                    }
+                    tip={
+                      s.binaryOp === 'producto'
+                        ? 'Error común: multiplicar entrada por entrada o asumir que AB = BA. El producto matricial no es conmutativo.'
+                        : 'Error común: olvidar distribuir el signo negativo en todas las entradas al restar.'
+                    }
+                  />
                   <StepAccordion steps={binaryData.steps} />
                 </>
               )}
@@ -417,6 +469,49 @@ export function MatricesModule(props: ModuleProps) {
                   >
                     <p className="result-footnote">{singleData.footnote}</p>
                   </Result>
+                  <StudyGuide
+                    title={
+                      s.singleOp === 'inversa'
+                        ? 'Hallar la matriz inversa'
+                        : s.singleOp === 'elementales'
+                          ? 'Construir matrices elementales'
+                          : 'Reducir una matriz por Gauss-Jordan'
+                    }
+                    summary={
+                      s.singleOp === 'inversa'
+                        ? 'Una matriz cuadrada es invertible si y solo si su determinante es distinto de cero.'
+                        : s.singleOp === 'elementales'
+                          ? 'Cada operación elemental por fila equivale a aplicar la misma operación a la matriz identidad I y multiplicar por la izquierda.'
+                          : 'Reducimos columna por columna usando operaciones elementales hasta dejar pivotes iguales a 1 y ceros arriba y abajo.'
+                    }
+                    formula={
+                      s.singleOp === 'inversa'
+                        ? 'A^{-1} = \\frac{1}{\\det(A)}\\operatorname{Adj}(A)'
+                        : s.singleOp === 'elementales'
+                          ? 'E_{k}\\cdots E_{2}E_{1}A = \\operatorname{RREF}(A)'
+                          : 'R_{i} \\leftrightarrow R_{j},\\quad R_{i} \\leftarrow cR_{i},\\quad R_{i} \\leftarrow R_{i} + cR_{j}'
+                    }
+                    steps={
+                      s.singleOp === 'inversa'
+                        ? [
+                            'Calcula det(A). Si es 0, detente: la matriz no tiene inversa.',
+                            'Calcula la matriz de cofactores C con signos alternados (−1)^(i+j).',
+                            'Transpone C para obtener la adjunta Adj(A) = Cᵀ y divide cada entrada entre det(A).',
+                          ]
+                        : s.singleOp === 'elementales'
+                          ? [
+                              'Aplica una operación elemental por fila a A.',
+                              'Aplica exactamente esa misma operación a la matriz identidad I del mismo tamaño para obtener E.',
+                              'Verifica que multiplicar E por la matriz anterior produce el nuevo paso.',
+                            ]
+                          : [
+                              'Elige la primera columna no nula y lleva una entrada distinta de cero a la fila pivote.',
+                              'Divide toda la fila pivote entre su valor para convertir el pivote en 1.',
+                              'Usa múltiplos de la fila pivote para hacer cero todas las demás entradas de esa columna.',
+                            ]
+                    }
+                    tip="Error común: aplicar una operación elemental solo al pivote y olvidar aplicarla al resto de la fila."
+                  />
                   <StepAccordion steps={singleData.steps} />
                 </>
               )}
@@ -482,6 +577,41 @@ export function MatricesModule(props: ModuleProps) {
                         : 'Matriz no singular: el determinante es distinto de cero.'}
                     </p>
                   </Result>
+                  <StudyGuide
+                    title={
+                      s.detMethod === 'sarrus'
+                        ? 'Aplicar la regla de Sarrus (3 × 3)'
+                        : s.detMethod === 'volumen'
+                          ? 'Calcular áreas y volúmenes con determinantes'
+                          : 'Calcular un determinante por cofactores'
+                    }
+                    summary={
+                      s.detMethod === 'sarrus'
+                        ? 'La regla de Sarrus suma los productos de las tres diagonales descendentes y resta los de las tres diagonales ascendentes.'
+                        : s.detMethod === 'volumen'
+                          ? 'El valor absoluto del determinante mide el área (2×2) o el volumen (3×3) generado por las columnas de la matriz.'
+                          : 'La expansión por cofactores reduce un determinante de tamaño n×n a varios determinantes de tamaño (n−1)×(n−1).'
+                    }
+                    formula={
+                      s.detMethod === 'volumen'
+                        ? '\\text{Área o Volumen} = |\\det(A)|'
+                        : '\\det(A) = \\sum_{j=1}^{n} (-1)^{1+j}\\,a_{1j}\\det(M_{1j})'
+                    }
+                    steps={
+                      s.detMethod === 'sarrus'
+                        ? [
+                            'Copia las dos primeras columnas a la derecha de la matriz 3×3.',
+                            'Multiplica las tres diagonales que bajan hacia la derecha y súmalas (D₊).',
+                            'Multiplica las tres diagonales que suben hacia la derecha, súmalas (D₋) y calcula D₊ − D₋.',
+                          ]
+                        : [
+                            'Elige una fila (aquí la fila 1) y respeta el patrón alternado de signos (+, −, +, …).',
+                            'Para cada entrada a₁ⱼ, tacha su fila y su columna para formar el menor M₁ⱼ.',
+                            'Multiplica cada entrada por su signo y el determinante de su menor, y suma los términos.',
+                          ]
+                    }
+                    tip="Error común: usar la regla de Sarrus en matrices de 4×4 o mayores (solo funciona para 3×3)."
+                  />
                   <StepAccordion steps={detData.steps} />
                 </>
               )}
@@ -504,6 +634,18 @@ export function MatricesModule(props: ModuleProps) {
                       det(K) ≡ {hillData.detMod26} (mod 26) · inverso modular {hillData.invDetMod26}
                     </p>
                   </Result>
+                  <StudyGuide
+                    title="Cifrar y descifrar con el cifrado de Hill"
+                    summary="El cifrado de Hill convierte bloques de letras en vectores numéricos y los multiplica por una matriz clave K módulo 26."
+                    formula="c \equiv K\,p \pmod{26},\qquad p \equiv K^{-1}\,c \pmod{26}"
+                    steps={[
+                      'Asigna a cada letra un número del 0 al 25 (A = 0, B = 1, …, Z = 25) y divide el texto en bloques de tamaño n.',
+                      'Comprueba que det(K) sea coprimo con 26 (no divisible entre 2 ni entre 13) para que exista clave inversa.',
+                      'Multiplica cada vector bloque por K (para cifrar) o por K⁻¹ mod 26 (para descifrar) y reduce cada resultado módulo 26.',
+                      'Convierte los números resultantes de vuelta a letras.',
+                    ]}
+                    tip="Error común: elegir una clave con determinante par o múltiplo de 13; en ese caso no se puede descifrar de forma única."
+                  />
                   <StepAccordion steps={hillData.steps} />
                 </>
               )}

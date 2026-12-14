@@ -1,4 +1,4 @@
-import { Poly } from './polynomial';
+import { Poly, type RootAnalysis } from './polynomial';
 import { Rational } from './rational';
 import type { Step } from './types';
 
@@ -112,22 +112,32 @@ export function syntheticDivision(p: Poly, c: Rational): RuffiniResult {
       ? `x + ${c.abs().toLatex()}`
       : `x - ${c.toLatex()}`;
 
+  const colSteps = topRow.slice(1).map((coef, idx) => {
+    const prev = bottomRow[idx];
+    const prod = mulRow[idx + 1]!;
+    const sum = bottomRow[idx + 1];
+    return `\\text{Col. } ${idx + 2}:\\; ${prev.toLatexParen()}\\cdot${c.toLatexParen()} = ${prod.toLatex()},\\quad ${coef.toLatex()} + ${prod.toLatexParen()} = ${sum.toLatex()}`;
+  });
+
   const steps: Step[] = [
     {
-      title: `Aplicamos la regla de Ruffini con c = ${c.toString()}`,
-      detail:
-        'Bajamos el primer coeficiente y repetimos: multiplicar por c y sumar en la siguiente columna.',
-      math: [
-        `\\text{Coeficientes: } [${topRow.map((v) => v.toLatex()).join(',\\,')}]`,
-        `\\text{Resultado de fila inferior: } [${bottomRow.map((v) => v.toLatex()).join(',\\,')}]`,
-      ],
+      title: `Bajamos el primer coeficiente (${topRow[0].toString()})`,
+      detail: `Colocamos c = ${c.toString()} a la izquierda y escribimos todos los coeficientes de P(x) en orden descendente.`,
+      math: [`\\text{Coeficientes: } [${topRow.map((v) => v.toLatex()).join(',\\,')}]`],
     },
     {
-      title: 'Teorema del residuo y del factor',
+      title: `Multiplicamos por c = ${c.toString()} y sumamos columna por columna`,
+      detail:
+        'Cada resultado de la fila inferior se multiplica por c y se suma al siguiente coeficiente.',
+      math: colSteps,
+    },
+    {
+      title: 'Leemos el cociente, el residuo y el teorema del factor',
       detail: remainder.isZero()
         ? `Como P(${c.toString()}) = 0, (${divisorLatex}) es un factor exacto de P(x).`
-        : `El residuo coincide con la evaluación P(${c.toString()}) = ${remainder.toLatex()}.`,
+        : `El último número es el residuo y coincide con P(${c.toString()}) = ${remainder.toLatex()}.`,
       math: [
+        `\\text{Fila inferior: } [${bottomRow.map((v) => v.toLatex()).join(',\\,')}]`,
         `Q(x) = ${quotient.toLatex('x')},\\qquad P\\left(${c.toLatex()}\\right) = R = ${remainder.toLatex()}`,
       ],
       tone: 'result',
@@ -180,6 +190,83 @@ export function polyGcd(
     tone: 'result',
   });
   return { valid: true, gcd: monic, steps };
+}
+
+/** Construye el procedimiento paso a paso para analizar las raíces de un polinomio. */
+export function buildRootSteps(p: Poly, analysis: RootAnalysis): Step[] {
+  const steps: Step[] = [
+    {
+      title: 'Identificamos el grado y los coeficientes extremos',
+      detail: `Por el Teorema Fundamental del Álgebra, un polinomio de grado ${p.degree} tiene exactamente ${p.degree} raíces en ℂ contando multiplicidades.`,
+      math: [
+        `P(x) = ${p.toLatex('x')}`,
+        `a_{0} = ${p.coefs[0].toLatex()},\\qquad a_{n} = ${p.leading().toLatex()}`,
+      ],
+    },
+  ];
+
+  if (analysis.rational.length > 0) {
+    const factors = analysis.rational
+      .map((r) => {
+        const base = r.value.isZero()
+          ? 'x'
+          : r.value.isNegative()
+            ? `(x + ${r.value.abs().toLatex()})`
+            : `(x - ${r.value.toLatex()})`;
+        return r.multiplicity > 1 ? `${base}^{${r.multiplicity}}` : base;
+      })
+      .join('');
+    steps.push({
+      title: 'Probamos posibles raíces racionales (±p/q) y factorizamos',
+      detail:
+        'Cada raíz racional r encontrada permite dividir P(x) entre (x − r) mediante Ruffini.',
+      math: [
+        ...analysis.rational.map(
+          (r) =>
+            `P\\left(${r.value.toLatex()}\\right) = 0\\;\\Rightarrow\\; x = ${r.value.toLatex()}\\;(\\text{mult. }${r.multiplicity})`,
+        ),
+        `P(x) = ${factors}${analysis.remainder.degree > 0 ? `\\left(${analysis.remainder.toLatex('x')}\\right)` : ''}`,
+      ],
+    });
+  } else {
+    steps.push({
+      title: 'Comprobamos el teorema de la raíz racional',
+      detail:
+        'Ningún candidato racional ±p/q anula el polinomio; todas las raíces son irracionales o complejas.',
+      math: [`P(x) = ${p.toLatex('x')}`],
+    });
+  }
+
+  if (analysis.remainder.degree === 2 && analysis.remainderLatex.length > 0) {
+    steps.push({
+      title: 'Resolvemos el factor cuadrático restante con la fórmula general',
+      math: [
+        `${analysis.remainder.toLatex('x')} = 0`,
+        `x = ${analysis.remainderLatex.join(',\\quad ')}`,
+      ],
+      tone: 'result',
+    });
+  } else if (analysis.remainder.degree > 2) {
+    steps.push({
+      title: 'Aproximamos las raíces del factor restante en ℂ',
+      detail:
+        'Para factores irreducibles de grado mayor a 2 usamos el método numérico de Durand-Kerner.',
+      math: analysis.remainderNumeric.map((z, i) =>
+        Math.abs(z.im) < 1e-6
+          ? `z_{${i + 1}} \\approx ${z.re.toFixed(4)}`
+          : `z_{${i + 1}} \\approx ${z.re.toFixed(3)} ${z.im < 0 ? '-' : '+'} ${Math.abs(z.im).toFixed(3)}i`,
+      ),
+      tone: 'result',
+    });
+  } else {
+    steps.push({
+      title: 'Factorización lineal completa',
+      detail: 'Todas las raíces fueron encontradas de forma exacta.',
+      tone: 'result',
+    });
+  }
+
+  return steps;
 }
 
 /** Derivada exacta de un polinomio P'(x). */

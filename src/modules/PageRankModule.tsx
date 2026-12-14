@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react';
 import { StepAccordion } from '../components/math/StepAccordion';
-import { Note, Result, Workbench } from '../components/ui/Workspace';
+import { Note, Result, StudyGuide, Workbench } from '../components/ui/Workspace';
 import { DEFAULT_RANK, type PageRankState } from '../core/exercise';
 import { ratLatex, vectorLatex } from '../core/matrix';
 import { PAGE_NAMES, rankPages } from '../core/study';
@@ -157,6 +157,17 @@ export function PageRankModule({
           </div>
           <p>Porcentajes redondeados. El cálculo de cada iteración usa fracciones exactas.</p>
         </Result>
+        <StudyGuide
+          title="Interpretar y calcular Google PageRank"
+          summary="PageRank modela una red de páginas como un sistema lineal donde la importancia de cada página depende de quién la enlaza."
+          formula="r_{k+1} = M\,r_{k},\qquad M = 0.85\,P + \frac{0.15}{n}\mathbf{1}"
+          steps={[
+            'Cuenta cuántos enlaces salientes tiene cada página y reparte su peso por igual entre sus destinos en cada columna de P.',
+            'Aplica el factor de amortiguación (0.85) y suma la probabilidad uniforme (0.15 / n) para evitar páginas atrapadas sin salida.',
+            'Empieza con un vector uniforme r₀ y multiplica repetidamente por M hasta que las puntuaciones se estabilicen.',
+          ]}
+          tip="Cada columna de la matriz de transición M siempre debe sumar 1."
+        />
         <StepAccordion
           title="Cómo se calcula PageRank"
           steps={[

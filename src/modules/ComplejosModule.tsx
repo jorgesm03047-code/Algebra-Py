@@ -8,6 +8,7 @@ import {
   ModuleHeading,
   Note,
   Result,
+  StudyGuide,
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
@@ -530,6 +531,17 @@ export function ComplejosModule(props: ModuleProps) {
                     </span>
                   </div>
                 </Result>
+                <StudyGuide
+                  title="Operar números complejos en forma binómica"
+                  summary="Un número complejo z = a + bi tiene parte real a y parte imaginaria b, con la regla fundamental i² = −1."
+                  formula="(a+bi)(c+di) = (ac-bd) + (ad+bc)i,\qquad \frac{z_{1}}{z_{2}} = \frac{z_{1}\overline{z_{2}}}{|z_{2}|^{2}}"
+                  steps={[
+                    'Para sumar o restar, agrupa partes reales por un lado y partes imaginarias por otro.',
+                    'Para multiplicar, aplica la propiedad distributiva y reemplaza cada i² por −1.',
+                    'Para dividir, multiplica numerador y denominador por el conjugado del denominador (cambia el signo de la parte imaginaria) para dejar un denominador real.',
+                  ]}
+                  tip="Error común: olvidar que (+bi)(+di) = −bd porque i² = −1."
+                />
                 <StepAccordion steps={arith.steps} />
               </>
             ))}
@@ -575,18 +587,36 @@ export function ComplejosModule(props: ModuleProps) {
                     binómica es exacta.
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Pasar a forma polar, Euler y aplicar De Moivre"
+                  summary="Representar z por su módulo r y su ángulo θ convierte potencias grandes en simples multiplicaciones del ángulo."
+                  formula="z = r(\cos\theta + i\sin\theta) = r e^{i\theta},\qquad z^{n} = r^{n}(\cos n\theta + i\sin n\theta)"
+                  steps={[
+                    'Calcula el módulo r = √(a² + b²).',
+                    'Determina el ángulo θ ubicando el cuadrante del punto (a, b) en el plano de Argand (no basta con arctan(b/a) si a < 0).',
+                    'Para calcular zⁿ con De Moivre, eleva el módulo a la n y multiplica el ángulo por n.',
+                  ]}
+                  tip="Error común: usar arctan(b/a) sin ajustar +180° cuando la parte real a es negativa."
+                />
                 <StepAccordion
                   title="Procedimiento de De Moivre"
                   steps={[
                     {
-                      title: 'Módulo y argumento principal',
+                      title: 'Ubicamos el cuadrante y calculamos módulo y argumento',
+                      detail: `El punto (${z1.re.toString()}, ${z1.im.toString()}) determina el ángulo principal θ en (−180°, 180°].`,
                       math: [
                         `r = \\sqrt{a^{2}+b^{2}} = ${z1.modulusSurd().toLatex()} \\approx ${polarData.r.toFixed(4)}`,
                         `\\theta = \\operatorname{atan2}(b, a) \\approx ${polarData.thetaDeg.toFixed(2)}^{\\circ}`,
                       ],
                     },
                     {
-                      title: 'Teorema de De Moivre',
+                      title: 'Escribimos z en forma trigonométrica y de Euler',
+                      math: [
+                        `z = r e^{i\\theta} \\approx ${polarData.r.toFixed(4)}\\,e^{i(${polarData.thetaRad.toFixed(3)})}`,
+                      ],
+                    },
+                    {
+                      title: 'Aplicamos el teorema de De Moivre',
                       detail: 'Elevamos el módulo a la n y multiplicamos el argumento por n.',
                       math: [
                         `z^{n} = r^{n}(\\cos(n\\theta) + i\\sin(n\\theta))`,
@@ -625,6 +655,17 @@ export function ComplejosModule(props: ModuleProps) {
                     consecutivas.
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Encontrar las n raíces complejas de z"
+                  summary="Todo número complejo distinto de cero tiene exactamente n raíces n-ésimas repartidas simétricamente sobre una circunferencia."
+                  formula="w_{k} = \sqrt[n]{r}\left(\cos\frac{\theta + 360^{\circ}k}{n} + i\sin\frac{\theta + 360^{\circ}k}{n}\right),\quad k=0,\dots,n-1"
+                  steps={[
+                    'Convierte z a forma polar (r, θ).',
+                    'Calcula el radio común ρ = r^(1/n) y el ángulo de la primera raíz φ₀ = θ / n.',
+                    'Suma el incremento constante 360°/n para obtener cada raíz siguiente w₁, w₂, …, wₙ₋₁.',
+                  ]}
+                  tip="Si unes las n raíces consecutivas en el plano de Argand siempre debe formarse un polígono regular de n lados."
+                />
                 <StepAccordion steps={rootsData.steps} />
               </>
             ))}
@@ -670,6 +711,36 @@ export function ComplejosModule(props: ModuleProps) {
                     {s.rotScale} mediante z′ = w · z.
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Rotar y escalar puntos 2D con números complejos"
+                  summary="Multiplicar un punto z = x + yi por w = s·e^(iθ) gira el punto un ángulo θ y multiplica su distancia al origen por s."
+                  formula="z' = w \cdot z = s(\cos\theta + i\sin\theta)(x + yi)"
+                  steps={[
+                    'Representa cada vértice (x, y) de la figura como el número complejo z = x + yi.',
+                    'Construye el factor de transformación w = s(cos θ + i sen θ).',
+                    'Multiplica w · z para cada vértice y lee las nuevas coordenadas (x′, y′) de su parte real e imaginaria.',
+                  ]}
+                  tip="Esto equivale exactamente a multiplicar por una matriz de rotación 2×2 escalada por s."
+                />
+                <StepAccordion
+                  title="Transformación vértice por vértice"
+                  steps={[
+                    {
+                      title: 'Construimos el número complejo de rotación y escala',
+                      math: [
+                        `w = ${s.rotScale}(\\cos ${s.rotAngle}^{\\circ} + i\\sin ${s.rotAngle}^{\\circ}) \\approx ${(s.rotScale * rotData.cos).toFixed(3)} ${rotData.sin < 0 ? '-' : '+'} ${Math.abs(s.rotScale * rotData.sin).toFixed(3)}i`,
+                      ],
+                    },
+                    {
+                      title: 'Multiplicamos w por cada vértice del cuadrado',
+                      math: rotData.base.map(([x, y], idx) => {
+                        const [nx, ny] = rotData.transformed[idx];
+                        return `z'_{${idx + 1}} = w(${x} + ${y}i) \\approx ${nx.toFixed(2)} ${ny < 0 ? '-' : '+'} ${Math.abs(ny).toFixed(2)}i`;
+                      }),
+                      tone: 'result',
+                    },
+                  ]}
+                />
               </>
             ) : (
               <>
@@ -696,6 +767,37 @@ export function ComplejosModule(props: ModuleProps) {
                     sumar sus números complejos asociados.
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Sumar dos señales sinusoidales usando fasores"
+                  summary="Los fasores reemplazan identidades trigonométricas largas por una simple suma de números complejos en forma binómica."
+                  formula="A\cos(\omega t + \phi) \longleftrightarrow Z = A e^{i\phi} = A\cos\phi + iA\sin\phi"
+                  steps={[
+                    'Convierte cada onda Aᵢ cos(ωt + φᵢ) a su fasor complejo Zᵢ = Aᵢ cos(φᵢ) + i Aᵢ sen(φᵢ).',
+                    'Suma las partes reales entre sí y las partes imaginarias entre sí para obtener Z = Z₁ + Z₂.',
+                    'Recupera la onda resultante con amplitud A = |Z| y fase φ = Arg(Z).',
+                  ]}
+                  tip="Este método requiere que ambas señales tengan la misma frecuencia angular ω."
+                />
+                <StepAccordion
+                  title="Cálculo paso a paso con fasores"
+                  steps={[
+                    {
+                      title: 'Convertimos cada señal a forma binómica',
+                      math: [
+                        `Z_{1} = ${s.signalAmp1} e^{i(${s.signalPhase1}^{\\circ})} \\approx ${(s.signalAmp1 * Math.cos((s.signalPhase1 * Math.PI) / 180)).toFixed(3)} + ${(s.signalAmp1 * Math.sin((s.signalPhase1 * Math.PI) / 180)).toFixed(3)}i`,
+                        `Z_{2} = ${s.signalAmp2} e^{i(${s.signalPhase2}^{\\circ})} \\approx ${(s.signalAmp2 * Math.cos((s.signalPhase2 * Math.PI) / 180)).toFixed(3)} + ${(s.signalAmp2 * Math.sin((s.signalPhase2 * Math.PI) / 180)).toFixed(3)}i`,
+                      ],
+                    },
+                    {
+                      title: 'Sumamos los fasores y regresamos a amplitud y fase',
+                      math: [
+                        `Z_{\\text{total}} \\approx ${signalSum.re.toFixed(3)} ${signalSum.im < 0 ? '-' : '+'} ${Math.abs(signalSum.im).toFixed(3)}i`,
+                        `A = |Z_{\\text{total}}| \\approx ${signalSum.amp.toFixed(3)},\\qquad \\phi = \\operatorname{Arg}(Z_{\\text{total}}) \\approx ${signalSum.phase.toFixed(1)}^{\\circ}`,
+                      ],
+                      tone: 'result',
+                    },
+                  ]}
+                />
               </>
             ))}
         </div>

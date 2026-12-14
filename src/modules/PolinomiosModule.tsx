@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { analyzeRoots, type Poly } from '../core/polynomial';
 import {
+  buildRootSteps,
   derivative,
   dividePolynomials,
   lagrangeInterpolation,
@@ -18,6 +19,7 @@ import {
   ModuleHeading,
   Note,
   Result,
+  StudyGuide,
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
@@ -461,6 +463,18 @@ export function PolinomiosModule(props: ModuleProps) {
                     label="Cociente y residuo exactos"
                     math={`Q(x) = ${divData.result.quotient.toLatex('x')},\\qquad R(x) = ${divData.result.remainder.toLatex('x')}`}
                   />
+                  <StudyGuide
+                    title="Dividir polinomios con el algoritmo de la división"
+                    summary="Repetimos eliminar el término de mayor grado del dividendo hasta que el residuo tenga grado estrictamente menor que el divisor."
+                    formula="P(x) = Q(x)\,D(x) + R(x),\qquad \deg(R) < \deg(D)"
+                    steps={[
+                      'Ordena P(x) y D(x) en potencias descendentes de x.',
+                      'Divide el término líder del resto actual entre el término líder de D(x) para obtener el siguiente término del cociente.',
+                      'Multiplica ese término por todo D(x) y réstalo del resto actual.',
+                      'Detente cuando el grado del resto sea menor que el grado de D(x) o el resto sea 0.',
+                    ]}
+                    tip="Error común: cambiar el signo solo al primer término cuando restas el producto al dividendo."
+                  />
                   <StepAccordion steps={divData.result.steps} />
                 </>
               )
@@ -476,6 +490,18 @@ export function PolinomiosModule(props: ModuleProps) {
                       : 'Residuo distinto de cero: c no es raíz de P(x).'}
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Aplicar división sintética (regla de Ruffini)"
+                  summary="Cuando divides entre (x − c), Ruffini reduce la división larga a una tabla rápida de multiplicaciones y sumas."
+                  formula="P(x) = (x - c)\,Q(x) + P(c)"
+                  steps={[
+                    'Escribe los coeficientes de P(x) en orden descendente, colocando 0 en cualquier potencia faltante.',
+                    'Baja el primer coeficiente sin cambios.',
+                    'Multiplica el número de abajo por c, colócalo en la siguiente columna y súmalo con el coeficiente superior.',
+                    'Repite hasta la última columna: el último número es el residuo P(c) y los anteriores son los coeficientes de Q(x).',
+                  ]}
+                  tip="Error común: olvidar poner un 0 cuando falta un término (por ejemplo, en x³ − 4 falta 0x² y 0x)."
+                />
                 <StepAccordion steps={divData.result.steps} />
               </>
             ))}
@@ -497,6 +523,17 @@ export function PolinomiosModule(props: ModuleProps) {
                       : `Factor común de grado ${gcdData.gcd.degree}.`}
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Calcular el MCD de polinomios con el algoritmo de Euclides"
+                  summary="El máximo común divisor de dos polinomios coincide con el MCD del divisor y el residuo de su división."
+                  formula="\gcd(A, B) = \gcd(B, R)\quad \text{donde } A = QB + R"
+                  steps={[
+                    'Divide el primer polinomio entre el segundo para obtener el residuo R₁.',
+                    'Reemplaza el par (A, B) por (B, R₁) y repite las divisiones hasta llegar a residuo 0.',
+                    'Toma el último residuo distinto de cero y divídelo entre su coeficiente principal para dejarlo mónico.',
+                  ]}
+                  tip="Si el último residuo no nulo es una constante, el MCD mónico es 1 (polinomios primos relativos)."
+                />
                 <StepAccordion steps={gcdData.steps} />
               </>
             ))}
@@ -546,6 +583,22 @@ export function PolinomiosModule(props: ModuleProps) {
                     </p>
                   )}
                 </Result>
+                <StudyGuide
+                  title="Encontrar las raíces de un polinomio real"
+                  summary="Combinamos el teorema de la raíz racional con división sintética para reducir el grado hasta resolver todos los factores."
+                  formula="\text{Posibles raíces racionales: } \pm\frac{p}{q},\quad p \mid a_{0},\; q \mid a_{n}"
+                  steps={[
+                    'Saca factor común x si el término independiente a₀ es 0.',
+                    'Lista los divisores p de a₀ y q de aₙ y prueba candidatos ±p/q con Ruffini.',
+                    'Cada vez que obtengas residuo 0, reduce el grado del polinomio y continúa con el cociente.',
+                    'Cuando llegues a grado 2 aplica la fórmula general; en grados mayores sin raíces racionales se requieren métodos numéricos.',
+                  ]}
+                  tip="Por el Teorema Fundamental del Álgebra, si los coeficientes son reales, las raíces complejas siempre aparecen en pares conjugados."
+                />
+                <StepAccordion
+                  title="Procedimiento para encontrar las raíces"
+                  steps={buildRootSteps(polyP, rootsData)}
+                />
               </>
             ))}
 
@@ -574,6 +627,17 @@ export function PolinomiosModule(props: ModuleProps) {
                       block
                     />
                   </Result>
+                  <StudyGuide
+                    title="Construir un polinomio interpolador de Lagrange"
+                    summary="Dados n puntos con abscisas distintas, existe un único polinomio de grado a lo sumo n − 1 que pasa exactamente por todos ellos."
+                    formula="P(x) = \sum_{i=0}^{n-1} y_{i}\,L_{i}(x),\qquad L_{i}(x) = \prod_{j\neq i} \frac{x - x_{j}}{x_{i} - x_{j}}"
+                    steps={[
+                      'Para cada punto (xᵢ, yᵢ), construye su polinomio base Lᵢ(x) que vale 1 en xᵢ y 0 en todos los demás xⱼ.',
+                      'Multiplica cada Lᵢ(x) por su ordenada yᵢ y suma todos los términos.',
+                      'Simplifica el polinomio y evalúalo en el valor x deseado.',
+                    ]}
+                    tip="Con 2 puntos obtienes interpolación lineal (una recta); con 3 puntos, una parábola."
+                  />
                   <StepAccordion steps={interpData.steps} />
                 </>
               )
@@ -591,6 +655,17 @@ export function PolinomiosModule(props: ModuleProps) {
                     aproximado.
                   </p>
                 </Result>
+                <StudyGuide
+                  title="Aproximar una raíz con el método de Newton-Raphson"
+                  summary="En cada paso trazamos la recta tangente en xₖ y tomamos su cruce con el eje x como la siguiente aproximación."
+                  formula="x_{k+1} = x_{k} - \frac{P(x_{k})}{P'(x_{k})}"
+                  steps={[
+                    'Calcula la derivada P′(x) del polinomio y elige un valor inicial x₀ cercano a la raíz.',
+                    'Evalúa P(xₖ) y P′(xₖ) en la aproximación actual.',
+                    'Aplica xₖ₊₁ = xₖ − P(xₖ)/P′(xₖ) y repite hasta que el cambio entre iteraciones sea muy pequeño.',
+                  ]}
+                  tip="Error común: empezar en un punto donde P′(x₀) = 0 (tangente horizontal), lo cual divide entre cero."
+                />
                 <StepAccordion
                   title="Iteraciones de Newton-Raphson"
                   steps={newtonData.rows.map((row) => ({
@@ -598,10 +673,12 @@ export function PolinomiosModule(props: ModuleProps) {
                     detail:
                       row.nextX === null
                         ? 'La derivada se anuló; detuvimos el proceso.'
-                        : `x${row.iter} = ${row.x.toFixed(6)}, P(x) = ${row.fx.toFixed(6)}, P′(x) = ${row.dfx.toFixed(6)}`,
+                        : `Evaluamos P(${row.x.toFixed(4)}) = ${row.fx.toFixed(4)} y P′(${row.x.toFixed(4)}) = ${row.dfx.toFixed(4)}.`,
                     math:
                       row.nextX !== null
-                        ? [`x_{${row.iter + 1}} = ${row.nextX.toFixed(6)}`]
+                        ? [
+                            `x_{${row.iter + 1}} = ${row.x.toFixed(4)} - \\frac{${row.fx.toFixed(4)}}{${row.dfx.toFixed(4)}} = ${row.nextX.toFixed(6)}`,
+                          ]
                         : undefined,
                   }))}
                 />

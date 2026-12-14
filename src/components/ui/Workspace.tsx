@@ -95,6 +95,41 @@ export function Note({
     </p>
   );
 }
+
+export function StudyGuide({
+  title,
+  summary,
+  formula,
+  steps,
+  tip,
+}: {
+  title: string;
+  summary: string;
+  formula?: string;
+  steps: string[];
+  tip?: string;
+}) {
+  return (
+    <details className="study-guide" open>
+      <summary className="study-guide-summary">
+        <span className="study-guide-badge" aria-hidden="true">
+          Guía
+        </span>
+        <span>Cómo hacerlo: {title}</span>
+      </summary>
+      <div className="study-guide-body">
+        <p className="study-guide-intro">{summary}</p>
+        {formula && <Latex math={formula} block />}
+        <ol className="study-guide-list">
+          {steps.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ol>
+        {tip && <p className="study-guide-tip">{tip}</p>}
+      </div>
+    </details>
+  );
+}
 export function VectorInput({
   label,
   value,

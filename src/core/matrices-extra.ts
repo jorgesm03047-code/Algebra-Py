@@ -69,14 +69,27 @@ export function binaryOperationSteps(
 ): { result: Matrix | null; error?: string; steps: Step[]; label: string } {
   if (op === 'transpuesta') {
     const t = transpose(a);
+    const rowMoves = a.map(
+      (row, i) =>
+        `\\text{Fila } ${i + 1} \\text{ de } A \\to \\text{Columna } ${i + 1} \\text{ de } A^{T}:\\quad (${row.map((v) => v.toLatex()).join(',\\,')})`,
+    );
     return {
       result: t,
       label: `A^{T} = ${ratLatex(t)}`,
       steps: [
         {
-          title: 'Intercambiamos filas por columnas',
-          detail: 'Cada entrada (i, j) de la transpuesta toma el valor de la entrada (j, i) de A.',
-          math: [`A = ${ratLatex(a)}`, `A^{T} = ${ratLatex(t)}`],
+          title: 'Identificamos las filas de A',
+          detail: `A tiene dimensión ${rows(a)}×${cols(a)}, por lo que Aᵀ tendrá dimensión ${cols(a)}×${rows(a)}.`,
+          math: [`A = ${ratLatex(a)}`],
+        },
+        {
+          title: 'Convertimos cada fila en columna',
+          detail: 'Cada entrada (i, j) pasa a ocupar la posición (j, i).',
+          math: rowMoves,
+        },
+        {
+          title: 'Matriz transpuesta resultante',
+          math: [`A^{T} = ${ratLatex(t)}`],
           tone: 'result',
         },
       ],
@@ -84,14 +97,28 @@ export function binaryOperationSteps(
   }
   if (op === 'escalar') {
     const res = scale(a, scalar);
+    const entryOps = a.flatMap((row, i) =>
+      row.map(
+        (v, j) =>
+          `(kA)_{${i + 1}${j + 1}} = ${scalar.toLatexParen()} \\cdot ${v.toLatexParen()} = ${res[i][j].toLatex()}`,
+      ),
+    );
     return {
       result: res,
       label: `${scalar.toLatexParen()} A = ${ratLatex(res)}`,
       steps: [
         {
-          title: 'Multiplicamos cada entrada por el escalar',
-          detail: `Cada elemento de A se multiplica por ${scalar.toString()}.`,
-          math: [`${scalar.toLatexParen()} ${ratLatex(a)} = ${ratLatex(res)}`],
+          title: 'Planteamos el producto por escalar',
+          detail: `Multiplicaremos todas las entradas de A por k = ${scalar.toString()}.`,
+          math: [`${scalar.toLatexParen()} ${ratLatex(a)}`],
+        },
+        {
+          title: 'Calculamos cada entrada individualmente',
+          math: entryOps,
+        },
+        {
+          title: 'Matriz resultante',
+          math: [`${scalar.toLatexParen()} A = ${ratLatex(res)}`],
           tone: 'result',
         },
       ],
@@ -108,14 +135,29 @@ export function binaryOperationSteps(
     }
     const res = op === 'suma' ? addMatrices(a, b) : subtract(a, b);
     const sign = op === 'suma' ? '+' : '-';
+    const entryOps = a.flatMap((row, i) =>
+      row.map(
+        (v, j) =>
+          `(A ${sign} B)_{${i + 1}${j + 1}} = ${v.toLatex()} ${sign} ${b[i][j].toLatexParen()} = ${res[i][j].toLatex()}`,
+      ),
+    );
     return {
       result: res,
       label: `A ${sign} B = ${ratLatex(res)}`,
       steps: [
         {
-          title: `Operamos entrada por entrada`,
-          detail: `Combinamos las entradas en la misma posición de A y B.`,
-          math: [`${ratLatex(a)} ${sign} ${ratLatex(b)} = ${ratLatex(res)}`],
+          title: 'Verificamos que ambas matrices tengan el mismo tamaño',
+          detail: `Tanto A como B son de ${rows(a)}×${cols(a)}, así que la operación está definida.`,
+          math: [`A = ${ratLatex(a)},\\quad B = ${ratLatex(b)}`],
+        },
+        {
+          title: 'Operamos entrada por entrada',
+          detail: 'Combinamos los elementos que comparten la misma fila y columna.',
+          math: entryOps,
+        },
+        {
+          title: 'Matriz resultante',
+          math: [`A ${sign} B = ${ratLatex(res)}`],
           tone: 'result',
         },
       ],
@@ -265,19 +307,28 @@ export function sarrusSteps(m: Matrix): { steps: Step[]; value: Rational } {
   const neg = n1.add(n2).add(n3);
 
   const value = pos.sub(neg);
+  const augmented = m.map((row) => [...row, row[0], row[1]]);
   const steps: Step[] = [
     {
+      title: 'Repetimos las dos primeras columnas a la derecha',
+      detail:
+        'Esto permite leer las tres diagonales descendentes y las tres ascendentes sin perder términos.',
+      math: [ratLatex(augmented, { augment: 2 })],
+    },
+    {
       title: 'Diagonales descendentes (positivas)',
-      detail: 'Sumamos los tres productos que bajan de izquierda a derecha.',
+      detail:
+        'Multiplicamos a lo largo de las tres diagonales que bajan de izquierda a derecha y sumamos.',
       math: [
-        `D_{+} = ${a.toLatexParen()}${e.toLatexParen()}${i.toLatexParen()} + ${b.toLatexParen()}${f.toLatexParen()}${g.toLatexParen()} + ${c.toLatexParen()}${d.toLatexParen()}${h.toLatexParen()} = ${pos.toLatex()}`,
+        `D_{+} = ${a.toLatexParen()}${e.toLatexParen()}${i.toLatexParen()} + ${b.toLatexParen()}${f.toLatexParen()}${g.toLatexParen()} + ${c.toLatexParen()}${d.toLatexParen()}${h.toLatexParen()} = ${p1.toLatex()} + ${p2.toLatexParen()} + ${p3.toLatexParen()} = ${pos.toLatex()}`,
       ],
     },
     {
       title: 'Diagonales ascendentes (negativas)',
-      detail: 'Sumamos los tres productos que suben de izquierda a derecha.',
+      detail:
+        'Multiplicamos a lo largo de las tres diagonales que suben de izquierda a derecha y sumamos.',
       math: [
-        `D_{-} = ${c.toLatexParen()}${e.toLatexParen()}${g.toLatexParen()} + ${a.toLatexParen()}${f.toLatexParen()}${h.toLatexParen()} + ${b.toLatexParen()}${d.toLatexParen()}${i.toLatexParen()} = ${neg.toLatex()}`,
+        `D_{-} = ${c.toLatexParen()}${e.toLatexParen()}${g.toLatexParen()} + ${a.toLatexParen()}${f.toLatexParen()}${h.toLatexParen()} + ${b.toLatexParen()}${d.toLatexParen()}${i.toLatexParen()} = ${n1.toLatex()} + ${n2.toLatexParen()} + ${n3.toLatexParen()} = ${neg.toLatex()}`,
       ],
     },
     {
