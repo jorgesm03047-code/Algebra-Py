@@ -320,7 +320,7 @@ export function determinantSteps<T>(m: T[][], ring: Ring<T>): { steps: Step[]; v
       detail: 'Producto de la diagonal principal menos producto de la diagonal secundaria.',
       math: [
         '\\det = a_{11}a_{22} - a_{12}a_{21}',
-        `\\det = ${P(a)}${P(d)} - ${P(b)}${P(c)}`,
+        `\\det = ${P(a)} \\cdot ${P(d)} - ${P(b)} \\cdot ${P(c)}`,
         `\\det = ${P(ad)} - ${P(bc)} = ${L(value)}`,
       ],
     });
@@ -357,7 +357,7 @@ export function determinantSteps<T>(m: T[][], ring: Ring<T>): { steps: Step[]; v
   const products = terms.map(({ j, entry, subDet }) => {
     const t = ring.mul(entry, subDet);
     value = j % 2 === 0 ? ring.add(value, t) : ring.sub(value, t);
-    return `${j === 0 ? '' : j % 2 === 0 ? '+' : '-'} ${P(entry)}${P(subDet)}`;
+    return `${j === 0 ? '' : j % 2 === 0 ? '+' : '-'} ${P(entry)} \\cdot ${P(subDet)}`;
   });
   steps.push({
     title: 'Sumamos los términos con su signo',

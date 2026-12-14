@@ -651,8 +651,8 @@ export function PolinomiosModule(props: ModuleProps) {
                   math={`x_{${newtonData.rows.length}} \\approx ${newtonData.finalX.toFixed(6)},\\qquad P(x) \\approx ${polyP.evaluateNumber(newtonData.finalX).toExponential(2)}`}
                 >
                   <p className="result-footnote">
-                    Derivada usada: P′(x) = {derivative(polyP).toLatex('x')} · Resultado numérico
-                    aproximado.
+                    Derivada usada: <Latex math={`P'(x) = ${derivative(polyP).toLatex('x')}`} /> ·
+                    Resultado numérico aproximado.
                   </p>
                 </Result>
                 <StudyGuide

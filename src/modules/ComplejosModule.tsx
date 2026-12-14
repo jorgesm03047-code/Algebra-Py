@@ -784,8 +784,16 @@ export function ComplejosModule(props: ModuleProps) {
                     {
                       title: 'Convertimos cada señal a forma binómica',
                       math: [
-                        `Z_{1} = ${s.signalAmp1} e^{i(${s.signalPhase1}^{\\circ})} \\approx ${(s.signalAmp1 * Math.cos((s.signalPhase1 * Math.PI) / 180)).toFixed(3)} + ${(s.signalAmp1 * Math.sin((s.signalPhase1 * Math.PI) / 180)).toFixed(3)}i`,
-                        `Z_{2} = ${s.signalAmp2} e^{i(${s.signalPhase2}^{\\circ})} \\approx ${(s.signalAmp2 * Math.cos((s.signalPhase2 * Math.PI) / 180)).toFixed(3)} + ${(s.signalAmp2 * Math.sin((s.signalPhase2 * Math.PI) / 180)).toFixed(3)}i`,
+                        (() => {
+                          const r = s.signalAmp1 * Math.cos((s.signalPhase1 * Math.PI) / 180);
+                          const im = s.signalAmp1 * Math.sin((s.signalPhase1 * Math.PI) / 180);
+                          return `Z_{1} = ${s.signalAmp1} e^{i(${s.signalPhase1}^{\\circ})} \\approx ${r.toFixed(3)} ${im < 0 ? '-' : '+'} ${Math.abs(im).toFixed(3)}i`;
+                        })(),
+                        (() => {
+                          const r = s.signalAmp2 * Math.cos((s.signalPhase2 * Math.PI) / 180);
+                          const im = s.signalAmp2 * Math.sin((s.signalPhase2 * Math.PI) / 180);
+                          return `Z_{2} = ${s.signalAmp2} e^{i(${s.signalPhase2}^{\\circ})} \\approx ${r.toFixed(3)} ${im < 0 ? '-' : '+'} ${Math.abs(im).toFixed(3)}i`;
+                        })(),
                       ],
                     },
                     {

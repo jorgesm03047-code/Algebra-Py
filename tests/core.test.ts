@@ -55,6 +55,7 @@ describe('Unidad 1: Matrices y determinantes', () => {
 
     const prod = binaryOperationSteps('producto', a!, b!, Rational.ONE);
     expect(prod.result?.[0][1].toString()).toBe('6');
+    expect(prod.steps[1].math?.[0]).toContain('\\cdot');
   });
 
   it('descompone en matrices elementales y reproduce la RREF', () => {

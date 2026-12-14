@@ -175,7 +175,9 @@ export function binaryOperationSteps(
   const sampleEntries: string[] = [];
   for (let i = 0; i < rows(res); i++) {
     for (let j = 0; j < cols(res); j++) {
-      const terms = a[i].map((v, k) => `${v.toLatexParen()}${b[k][j].toLatexParen()}`).join(' + ');
+      const terms = a[i]
+        .map((v, k) => `${v.toLatexParen()} \\cdot ${b[k][j].toLatexParen()}`)
+        .join(' + ');
       sampleEntries.push(`(AB)_{${i + 1}${j + 1}} = ${terms} = ${res[i][j].toLatex()}`);
     }
   }
@@ -320,7 +322,7 @@ export function sarrusSteps(m: Matrix): { steps: Step[]; value: Rational } {
       detail:
         'Multiplicamos a lo largo de las tres diagonales que bajan de izquierda a derecha y sumamos.',
       math: [
-        `D_{+} = ${a.toLatexParen()}${e.toLatexParen()}${i.toLatexParen()} + ${b.toLatexParen()}${f.toLatexParen()}${g.toLatexParen()} + ${c.toLatexParen()}${d.toLatexParen()}${h.toLatexParen()} = ${p1.toLatex()} + ${p2.toLatexParen()} + ${p3.toLatexParen()} = ${pos.toLatex()}`,
+        `D_{+} = ${a.toLatexParen()} \\cdot ${e.toLatexParen()} \\cdot ${i.toLatexParen()} + ${b.toLatexParen()} \\cdot ${f.toLatexParen()} \\cdot ${g.toLatexParen()} + ${c.toLatexParen()} \\cdot ${d.toLatexParen()} \\cdot ${h.toLatexParen()} = ${p1.toLatex()} + ${p2.toLatexParen()} + ${p3.toLatexParen()} = ${pos.toLatex()}`,
       ],
     },
     {
@@ -328,7 +330,7 @@ export function sarrusSteps(m: Matrix): { steps: Step[]; value: Rational } {
       detail:
         'Multiplicamos a lo largo de las tres diagonales que suben de izquierda a derecha y sumamos.',
       math: [
-        `D_{-} = ${c.toLatexParen()}${e.toLatexParen()}${g.toLatexParen()} + ${a.toLatexParen()}${f.toLatexParen()}${h.toLatexParen()} + ${b.toLatexParen()}${d.toLatexParen()}${i.toLatexParen()} = ${n1.toLatex()} + ${n2.toLatexParen()} + ${n3.toLatexParen()} = ${neg.toLatex()}`,
+        `D_{-} = ${c.toLatexParen()} \\cdot ${e.toLatexParen()} \\cdot ${g.toLatexParen()} + ${a.toLatexParen()} \\cdot ${f.toLatexParen()} \\cdot ${h.toLatexParen()} + ${b.toLatexParen()} \\cdot ${d.toLatexParen()} \\cdot ${i.toLatexParen()} = ${n1.toLatex()} + ${n2.toLatexParen()} + ${n3.toLatexParen()} = ${neg.toLatex()}`,
       ],
     },
     {

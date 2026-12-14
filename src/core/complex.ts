@@ -99,9 +99,9 @@ export class Complex {
   }
 
   toLatexParen(): string {
-    return !this.re.isZero() && !this.im.isZero()
-      ? `\\left(${this.toLatex()}\\right)`
-      : this.toLatex();
+    const needs =
+      (!this.re.isZero() && !this.im.isZero()) || this.re.isNegative() || this.im.isNegative();
+    return needs ? `\\left(${this.toLatex()}\\right)` : this.toLatex();
   }
 }
 
@@ -138,9 +138,9 @@ export function complexArithmeticSteps(
         {
           title: 'Aplicamos propiedad distributiva y usamos i² = −1',
           math: [
-            `z_{1} z_{2} = ${z1.toLatexParen()}${z2.toLatexParen()}`,
-            `\\operatorname{Re} = ${z1.re.toLatexParen()}${z2.re.toLatexParen()} - ${z1.im.toLatexParen()}${z2.im.toLatexParen()} = ${res.re.toLatex()}`,
-            `\\operatorname{Im} = ${z1.re.toLatexParen()}${z2.im.toLatexParen()} + ${z1.im.toLatexParen()}${z2.re.toLatexParen()} = ${res.im.toLatex()}`,
+            `z_{1} z_{2} = ${z1.toLatexParen()} \\cdot ${z2.toLatexParen()}`,
+            `\\operatorname{Re} = ${z1.re.toLatexParen()} \\cdot ${z2.re.toLatexParen()} - ${z1.im.toLatexParen()} \\cdot ${z2.im.toLatexParen()} = ${res.re.toLatex()}`,
+            `\\operatorname{Im} = ${z1.re.toLatexParen()} \\cdot ${z2.im.toLatexParen()} + ${z1.im.toLatexParen()} \\cdot ${z2.re.toLatexParen()} = ${res.im.toLatex()}`,
             `z_{1} z_{2} = ${res.toLatex()}`,
           ],
           tone: 'result',
@@ -169,7 +169,7 @@ export function complexArithmeticSteps(
         detail: 'Así eliminamos la unidad imaginaria del denominador.',
         math: [
           `\\overline{z_{2}} = ${conj.toLatex()},\\qquad |z_{2}|^{2} = ${den.toLatex()}`,
-          `\\frac{z_{1}}{z_{2}} = \\frac{${z1.toLatexParen()}${conj.toLatexParen()}}{${den.toLatex()}} = \\frac{${num.toLatex()}}{${den.toLatex()}}`,
+          `\\frac{z_{1}}{z_{2}} = \\frac{${z1.toLatexParen()} \\cdot ${conj.toLatexParen()}}{${den.toLatex()}} = \\frac{${num.toLatex()}}{${den.toLatex()}}`,
         ],
       },
       {
