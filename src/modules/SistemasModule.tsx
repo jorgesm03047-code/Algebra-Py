@@ -1,0 +1,222 @@
+import { useMemo } from 'react';
+import { parseGrid, ratLatex } from '../core/matrix';
+import { solutionSetLatex, solveCramer, solveSystem, systemEquationsLatex } from '../core/systems';
+import { DEFAULTS, useExercise, type ModuleProps } from '../core/exercise';
+import { MatrixGrid } from '../components/math/MatrixGrid';
+import { StepAccordion } from '../components/math/StepAccordion';
+import { Latex } from '../components/math/Latex';
+import {
+  EmptyResult,
+  ModuleHeading,
+  Note,
+  Result,
+  Tabs,
+  Workbench,
+} from '../components/ui/Workspace';
+import { PageRankModule } from './PageRankModule';
+
+export function SistemasModule(props: ModuleProps) {
+  const [s, update] = useExercise('sistemas', props);
+  const { matrix: selMat } = useMemo(() => parseGrid(s.selGrid), [s.selGrid]);
+  const { matrix: cramerMat } = useMemo(() => parseGrid(s.cramerGrid), [s.cramerGrid]);
+
+  const gaussData = useMemo(() => {
+    if (!selMat) return null;
+    const system = solveSystem(selMat);
+    const coefA = selMat.map((row) => row.slice(0, -1));
+    const vecB = selMat.map((row) => [row[row.length - 1]]);
+    return { system, coefA, vecB };
+  }, [selMat]);
+
+  const cramerData = useMemo(() => {
+    if (!cramerMat) return null;
+    return solveCramer(cramerMat);
+  }, [cramerMat]);
+
+  return (
+    <div>
+      <ModuleHeading section="Unidad 2" title="Sistemas de ecuaciones lineales">
+        Representa sistemas en forma matricial, resuélvelos con Gauss-Jordan o la regla de Cramer y
+        explora aplicaciones en redes, circuitos y PageRank.
+      </ModuleHeading>
+      <Tabs
+        value={s.tab}
+        onChange={(tab) => update({ tab })}
+        items={[
+          { id: 'gauss', label: 'Gauss-Jordan y representación' },
+          { id: 'cramer', label: 'Regla de Cramer' },
+          { id: 'pagerank', label: 'Aplicación: PageRank' },
+        ]}
+      />
+
+      {s.tab === 'pagerank' ? (
+        <PageRankModule state={s.pageRank} onChange={(pageRank) => update({ pageRank })} />
+      ) : (
+        <Workbench>
+          <aside className="editor-panel">
+            {s.tab === 'gauss' ? (
+              <>
+                <div className="panel-heading">
+                  <h2>Sistema aumentado [A | b]</h2>
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={() => update({ selGrid: DEFAULTS.sistemas.selGrid })}
+                  >
+                    Restablecer
+                  </button>
+                </div>
+                <MatrixGrid
+                  grid={s.selGrid}
+                  onChange={(selGrid) => update({ selGrid })}
+                  augment={1}
+                  minCols={3}
+                  maxDim={4}
+                  label="Sistema aumentado"
+                  presets={[
+                    { label: 'Solución única', values: DEFAULTS.sistemas.selGrid },
+                    {
+                      label: 'Circuito de 2 mallas',
+                      values: [
+                        ['5', '-2', '12'],
+                        ['-2', '6', '4'],
+                      ],
+                    },
+                    {
+                      label: 'Infinitas soluciones',
+                      values: [
+                        ['1', '2', '3'],
+                        ['2', '4', '6'],
+                      ],
+                    },
+                    {
+                      label: 'Incompatible',
+                      values: [
+                        ['1', '1', '1'],
+                        ['1', '1', '2'],
+                      ],
+                    },
+                  ]}
+                />
+                <Note>
+                  La última columna corresponde al vector de términos independientes b. El sistema
+                  se escribe como AX = b.
+                </Note>
+              </>
+            ) : (
+              <>
+                <div className="panel-heading">
+                  <h2>Sistema cuadrado [A | b]</h2>
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={() => update({ cramerGrid: DEFAULTS.sistemas.cramerGrid })}
+                  >
+                    Restablecer
+                  </button>
+                </div>
+                <MatrixGrid
+                  grid={s.cramerGrid}
+                  onChange={(cramerGrid) => update({ cramerGrid })}
+                  augment={1}
+                  minCols={3}
+                  maxDim={4}
+                  label="Sistema para Cramer"
+                  presets={[
+                    { label: 'Sistema 3 × 3', values: DEFAULTS.sistemas.cramerGrid },
+                    {
+                      label: 'Sistema 2 × 2',
+                      values: [
+                        ['3', '2', '12'],
+                        ['1', '-1', '-1'],
+                      ],
+                    },
+                  ]}
+                />
+                <Note>
+                  La regla de Cramer requiere igual número de ecuaciones que de incógnitas y
+                  determinante de coeficientes distinto de cero.
+                </Note>
+              </>
+            )}
+          </aside>
+
+          <div className="results-column">
+            {s.tab === 'gauss' &&
+              (!gaussData ? (
+                <EmptyResult />
+              ) : (
+                <>
+                  <Result
+                    label={
+                      gaussData.system.kind === 'unica'
+                        ? 'Solución única'
+                        : gaussData.system.kind === 'infinitas'
+                          ? 'Infinitas soluciones'
+                          : 'Sistema incompatible'
+                    }
+                  >
+                    <div className="result-metrics">
+                      <span>
+                        Rango A <strong>{gaussData.system.rankA}</strong>
+                      </span>
+                      <span>
+                        Rango [A | b] <strong>{gaussData.system.rankAug}</strong>
+                      </span>
+                      <span>
+                        Incógnitas <strong>{gaussData.system.unknowns}</strong>
+                      </span>
+                    </div>
+                    <Latex
+                      math={`A = ${ratLatex(gaussData.coefA)},\\quad b = ${ratLatex(gaussData.vecB)}`}
+                      block
+                    />
+                    {gaussData.system.solution.length > 0 && (
+                      <Latex math={systemEquationsLatex(gaussData.system)} block />
+                    )}
+                    <Latex math={solutionSetLatex(gaussData.system)} block />
+                    {gaussData.system.kind === 'infinitas' && (
+                      <p>
+                        {gaussData.system.parameters.length === 1
+                          ? 'El parámetro puede tomar cualquier valor real.'
+                          : 'Cada parámetro puede tomar cualquier valor real de forma independiente.'}
+                      </p>
+                    )}
+                    {gaussData.system.kind === 'incompatible' && (
+                      <Note warning>
+                        Aparece una contradicción en la reducción: cero igual a un número distinto
+                        de cero.
+                      </Note>
+                    )}
+                  </Result>
+                  <StepAccordion steps={gaussData.system.reduction.steps} />
+                </>
+              ))}
+
+            {s.tab === 'cramer' &&
+              (!cramerData ? (
+                <EmptyResult />
+              ) : !cramerData.valid ? (
+                <Note warning>{cramerData.error}</Note>
+              ) : (
+                <>
+                  <Result label="Solución única por regla de Cramer">
+                    <div className="result-metrics">
+                      <span>
+                        det(A) <strong>{cramerData.detA.toString()}</strong>
+                      </span>
+                      <span>
+                        Incógnitas <strong>{cramerData.values.length}</strong>
+                      </span>
+                    </div>
+                    <Latex math={cramerData.solutionLatex} block />
+                  </Result>
+                  <StepAccordion steps={cramerData.steps} />
+                </>
+              ))}
+          </div>
+        </Workbench>
+      )}
+    </div>
+  );
+}
