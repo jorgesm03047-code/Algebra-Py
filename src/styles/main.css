@@ -123,13 +123,17 @@ fieldset {
   text-decoration: none;
 }
 .brand-symbol {
-  font: 600 2.375rem/1 var(--font-sans);
-  color: var(--navy);
-  letter-spacing: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 38px;
+  height: 38px;
+  flex-shrink: 0;
 }
-.brand-symbol span {
-  color: var(--orange);
+.brand-symbol img {
+  display: block;
+  width: 38px;
+  height: 38px;
 }
 .brand strong {
   display: block;
