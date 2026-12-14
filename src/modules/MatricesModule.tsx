@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useId, useMemo } from 'react';
 import {
   determinant,
   determinantSteps,
@@ -7,6 +7,7 @@ import {
   parseGrid,
   ratLatex,
   RationalRing,
+  type Matrix,
 } from '../core/matrix';
 import {
   binaryOperationSteps,
@@ -34,6 +35,250 @@ const Parallelepiped3D = lazy(() =>
     default: m.Parallelepiped3D,
   })),
 );
+
+function DeterminantArrows({ matrix }: { matrix: Matrix }) {
+  const id = useId();
+  const posId = `${id}-pos`;
+  const negId = `${id}-neg`;
+  const is3x3 = matrix.length === 3;
+
+  if (is3x3) {
+    const extended = matrix.map((row) => [...row, row[0], row[1]]);
+    const xOf = (c: number) => 54 + c * 68;
+    const yOf = (r: number) => 70 + r * 54;
+    return (
+      <svg
+        className="rank-graph"
+        viewBox="0 0 380 264"
+        role="img"
+        aria-label="Diagrama de la regla de Sarrus con flechas azules descendentes para diagonales positivas y flechas naranjas ascendentes para diagonales negativas."
+      >
+        <defs>
+          <marker
+            id={posId}
+            viewBox="0 0 10 10"
+            refX="7.5"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#145779" />
+          </marker>
+          <marker
+            id={negId}
+            viewBox="0 0 10 10"
+            refX="7.5"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc8307" />
+          </marker>
+        </defs>
+        <line x1="22" y1="42" x2="22" y2="206" stroke="#1c3443" strokeWidth="2" />
+        <line
+          x1="224"
+          y1="42"
+          x2="224"
+          y2="206"
+          stroke="#8da6b5"
+          strokeWidth="1.6"
+          strokeDasharray="5 4"
+        />
+        {[0, 1, 2].map((k) => {
+          const x1 = xOf(k) - 16;
+          const y1 = yOf(0) - 13;
+          const x2 = xOf(k + 2) + 22;
+          const y2 = yOf(2) + 18;
+          return (
+            <g key={`pos-${k}`}>
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="#145779"
+                strokeWidth="2.4"
+                strokeOpacity="0.85"
+                markerEnd={`url(#${posId})`}
+              />
+              <text
+                x={x2 + 6}
+                y={y2 + 12}
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="700"
+                fill="#145779"
+              >
+                +
+              </text>
+            </g>
+          );
+        })}
+        {[0, 1, 2].map((k) => {
+          const x1 = xOf(k) - 16;
+          const y1 = yOf(2) + 13;
+          const x2 = xOf(k + 2) + 22;
+          const y2 = yOf(0) - 18;
+          return (
+            <g key={`neg-${k}`}>
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="#dc8307"
+                strokeWidth="2.4"
+                strokeOpacity="0.85"
+                strokeDasharray="6 3"
+                markerEnd={`url(#${negId})`}
+              />
+              <text
+                x={x2 + 6}
+                y={y2 - 6}
+                textAnchor="middle"
+                fontSize="14"
+                fontWeight="700"
+                fill="#8b5100"
+              >
+                −
+              </text>
+            </g>
+          );
+        })}
+        {extended.map((row, r) =>
+          row.map((val, c) => (
+            <g key={`${r}-${c}`}>
+              <circle
+                cx={xOf(c)}
+                cy={yOf(r)}
+                r="16"
+                fill={c >= 3 ? '#f4f7f9' : '#ffffff'}
+                stroke={c >= 3 ? '#b7c4cc' : '#8da6b5'}
+                strokeWidth="1.4"
+              />
+              <text
+                x={xOf(c)}
+                y={yOf(r)}
+                dy=".35em"
+                textAnchor="middle"
+                fontSize="12"
+                fontFamily="IBM Plex Mono, monospace"
+                fontWeight="600"
+                fill={c >= 3 ? '#526572' : '#1c3443'}
+              >
+                {val.toString()}
+              </text>
+            </g>
+          )),
+        )}
+        <text x="54" y="248" fontSize="11" fontWeight="600" fill="#145779">
+          ↘ Diagonales positivas (+)
+        </text>
+        <text x="212" y="248" fontSize="11" fontWeight="600" fill="#8b5100">
+          ↗ Diagonales negativas (−)
+        </text>
+      </svg>
+    );
+  }
+
+  const xOf = (c: number) => 122 + c * 96;
+  const yOf = (r: number) => 68 + r * 74;
+  return (
+    <svg
+      className="rank-graph"
+      viewBox="0 0 340 220"
+      role="img"
+      aria-label="Diagrama de diagonales para determinante 2×2 con flecha azul positiva y flecha naranja negativa."
+    >
+      <defs>
+        <marker
+          id={posId}
+          viewBox="0 0 10 10"
+          refX="7.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#145779" />
+        </marker>
+        <marker
+          id={negId}
+          viewBox="0 0 10 10"
+          refX="7.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc8307" />
+        </marker>
+      </defs>
+      <line x1="82" y1="36" x2="82" y2="174" stroke="#1c3443" strokeWidth="2" />
+      <line x1="258" y1="36" x2="258" y2="174" stroke="#1c3443" strokeWidth="2" />
+      <line
+        x1={xOf(0) - 18}
+        y1={yOf(0) - 14}
+        x2={xOf(1) + 24}
+        y2={yOf(1) + 18}
+        stroke="#145779"
+        strokeWidth="2.5"
+        markerEnd={`url(#${posId})`}
+      />
+      <text x={xOf(1) + 34} y={yOf(1) + 24} fontSize="14" fontWeight="700" fill="#145779">
+        +
+      </text>
+      <line
+        x1={xOf(0) - 18}
+        y1={yOf(1) + 14}
+        x2={xOf(1) + 24}
+        y2={yOf(0) - 18}
+        stroke="#dc8307"
+        strokeWidth="2.5"
+        strokeDasharray="6 3"
+        markerEnd={`url(#${negId})`}
+      />
+      <text x={xOf(1) + 34} y={yOf(0) - 14} fontSize="15" fontWeight="700" fill="#8b5100">
+        −
+      </text>
+      {matrix.map((row, r) =>
+        row.map((val, c) => (
+          <g key={`${r}-${c}`}>
+            <circle
+              cx={xOf(c)}
+              cy={yOf(r)}
+              r="18"
+              fill="#ffffff"
+              stroke="#8da6b5"
+              strokeWidth="1.4"
+            />
+            <text
+              x={xOf(c)}
+              y={yOf(r)}
+              dy=".35em"
+              textAnchor="middle"
+              fontSize="13"
+              fontFamily="IBM Plex Mono, monospace"
+              fontWeight="600"
+              fill="#1c3443"
+            >
+              {val.toString()}
+            </text>
+          </g>
+        )),
+      )}
+      <text x="48" y="205" fontSize="11" fontWeight="600" fill="#145779">
+        ↘ Diagonal principal (+)
+      </text>
+      <text x="192" y="205" fontSize="11" fontWeight="600" fill="#8b5100">
+        ↗ Diagonal secundaria (−)
+      </text>
+    </svg>
+  );
+}
 
 function Area2D({ v1, v2 }: { v1: [number, number]; v2: [number, number] }) {
   const pts: [number, number][] = [[0, 0], v1, [v1[0] + v2[0], v1[1] + v2[1]], v2];
@@ -528,6 +773,12 @@ export function MatricesModule(props: ModuleProps) {
                 <Note warning>La regla de Sarrus aplica únicamente a matrices de 3 × 3.</Note>
               ) : (
                 <>
+                  {s.detMethod === 'sarrus' && detMat.length === 3 && (
+                    <DeterminantArrows matrix={detMat} />
+                  )}
+                  {s.detMethod === 'cofactores' && detMat.length === 2 && (
+                    <DeterminantArrows matrix={detMat} />
+                  )}
                   {s.detMethod === 'volumen' && detMat.length === 2 && (
                     <Area2D
                       v1={[detMat[0][0].toNumber(), detMat[1][0].toNumber()]}
