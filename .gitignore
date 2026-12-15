@@ -19,3 +19,7 @@ __pycache__/
 
 # Cloudflare Wrangler
 .wrangler/
+
+# Proyecto local de video promocional
+promo/
+docs/algebrapy-promo-nobgm.mp4
