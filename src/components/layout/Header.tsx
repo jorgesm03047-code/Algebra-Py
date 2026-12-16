@@ -181,7 +181,6 @@ export const Header: React.FC<{
               height="40"
             />
           </div>
-          <small>Referencia visual del contexto académico</small>
         </div>
       </aside>
     </>
