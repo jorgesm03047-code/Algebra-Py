@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { analyzeRoots, type Poly } from '../core/polynomial';
 import {
   buildRootSteps,
@@ -9,6 +9,7 @@ import {
   parseDescendingPoly,
   polyGcd,
   syntheticDivision,
+  type RuffiniResult,
 } from '../core/polynomials-extra';
 import { Rational } from '../core/rational';
 import { DEFAULTS, useExercise, type ModuleProps } from '../core/exercise';
@@ -23,6 +24,229 @@ import {
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
+
+function RuffiniTable({ result, c }: { result: RuffiniResult; c: Rational }) {
+  const id = useId();
+  const downId = `${id}-down`;
+  const mulId = `${id}-mul`;
+  const cols = result.topRow.length;
+  const colW = 72;
+  const leftW = 86;
+  const width = Math.max(360, leftW + cols * colW + 34);
+  const xOf = (idx: number) => leftW + idx * colW + colW / 2;
+  const yHeader = 26;
+  const yTop = 58;
+  const yMul = 112;
+  const yLine = 136;
+  const yBot = 166;
+  const deg = cols - 1;
+
+  return (
+    <svg
+      className="rank-graph"
+      viewBox={`0 0 ${width} 226`}
+      role="img"
+      aria-label={`Cuadro de división sintética de Ruffini para c = ${c.toString()}.`}
+    >
+      <defs>
+        <marker
+          id={downId}
+          viewBox="0 0 10 10"
+          refX="7.5"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#145779" />
+        </marker>
+        <marker
+          id={mulId}
+          viewBox="0 0 10 10"
+          refX="7.5"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc8307" />
+        </marker>
+      </defs>
+
+      {/* Estructura clásica del cuadrito de Ruffini */}
+      <line x1={leftW - 6} y1="36" x2={leftW - 6} y2={yLine} stroke="#1c3443" strokeWidth="2.2" />
+      <line x1="20" y1={yLine} x2={width - 18} y2={yLine} stroke="#1c3443" strokeWidth="2.2" />
+
+      {/* Valor c a la izquierda */}
+      <rect
+        x="18"
+        y={yMul - 18}
+        width={leftW - 34}
+        height="32"
+        rx="8"
+        fill="#fff8ed"
+        stroke="#dc8307"
+        strokeWidth="1.5"
+      />
+      <text
+        x={18 + (leftW - 34) / 2}
+        y={yMul - 2}
+        dy=".35em"
+        textAnchor="middle"
+        fontSize="13"
+        fontFamily="IBM Plex Mono, monospace"
+        fontWeight="700"
+        fill="#8b5100"
+      >
+        {c.toString()}
+      </text>
+      <text
+        x={18 + (leftW - 34) / 2}
+        y={yTop - 2}
+        dy=".35em"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="600"
+        fill="#526572"
+      >
+        c =
+      </text>
+
+      {/* Flecha azul vertical para bajar el primer coeficiente */}
+      <line
+        x1={xOf(0)}
+        y1={yTop + 16}
+        x2={xOf(0)}
+        y2={yBot - 22}
+        stroke="#145779"
+        strokeWidth="2"
+        strokeDasharray="4 3"
+        markerEnd={`url(#${downId})`}
+      />
+
+      {/* Flechas diagonales naranjas (× c) de cada resultado hacia la siguiente columna */}
+      {result.bottomRow.slice(0, -1).map((_, idx) => (
+        <g key={`arrow-${idx}`}>
+          <line
+            x1={xOf(idx) + 14}
+            y1={yBot - 14}
+            x2={xOf(idx + 1) - 18}
+            y2={yMul + 8}
+            stroke="#dc8307"
+            strokeWidth="1.8"
+            strokeDasharray="4 3"
+            markerEnd={`url(#${mulId})`}
+          />
+        </g>
+      ))}
+
+      {/* Encabezados de potencias y valores de las 3 filas */}
+      {result.topRow.map((val, idx) => {
+        const exp = deg - idx;
+        const label = exp === 0 ? 'c' : exp === 1 ? 'x' : `x^${exp}`;
+        const isLast = idx === cols - 1;
+        const mul = result.mulRow[idx];
+        const bot = result.bottomRow[idx];
+        return (
+          <g key={`col-${idx}`}>
+            <text
+              x={xOf(idx)}
+              y={yHeader}
+              textAnchor="middle"
+              fontSize="11"
+              fontFamily="IBM Plex Mono, monospace"
+              fill="#526572"
+            >
+              {label}
+            </text>
+            <text
+              x={xOf(idx)}
+              y={yTop}
+              dy=".35em"
+              textAnchor="middle"
+              fontSize="14"
+              fontFamily="IBM Plex Mono, monospace"
+              fontWeight="600"
+              fill="#1c3443"
+            >
+              {val.toString()}
+            </text>
+            {mul !== null && (
+              <>
+                <text
+                  x={xOf(idx) - 22}
+                  y={(yTop + yMul) / 2}
+                  dy=".35em"
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="700"
+                  fill="#52768c"
+                >
+                  +
+                </text>
+                <text
+                  x={xOf(idx)}
+                  y={yMul}
+                  dy=".35em"
+                  textAnchor="middle"
+                  fontSize="13"
+                  fontFamily="IBM Plex Mono, monospace"
+                  fontWeight="600"
+                  fill="#8b5100"
+                >
+                  {mul.toString()}
+                </text>
+              </>
+            )}
+            {isLast ? (
+              <rect
+                x={xOf(idx) - 24}
+                y={yBot - 16}
+                width="48"
+                height="32"
+                rx="8"
+                fill="#fff8ed"
+                stroke="#dc8307"
+                strokeWidth="1.8"
+              />
+            ) : (
+              <rect
+                x={xOf(idx) - 22}
+                y={yBot - 15}
+                width="44"
+                height="30"
+                rx="7"
+                fill="#f4f7f9"
+                stroke="#d6e0e8"
+                strokeWidth="1.2"
+              />
+            )}
+            <text
+              x={xOf(idx)}
+              y={yBot}
+              dy=".35em"
+              textAnchor="middle"
+              fontSize="14"
+              fontFamily="IBM Plex Mono, monospace"
+              fontWeight="700"
+              fill={isLast ? '#8b5100' : '#145779'}
+            >
+              {bot.toString()}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Leyenda inferior */}
+      <text x={leftW} y="212" fontSize="11" fontWeight="600" fill="#145779">
+        ↓ Baja el primero · Cociente Q(x)
+      </text>
+      <text x={width - 18} y="212" textAnchor="end" fontSize="11" fontWeight="600" fill="#8b5100">
+        ↗ Multiplica por c · Residuo R
+      </text>
+    </svg>
+  );
+}
 
 function PolyGraph({
   poly,
@@ -480,6 +704,7 @@ export function PolinomiosModule(props: ModuleProps) {
               )
             ) : (
               <>
+                {ruffiniC && <RuffiniTable result={divData.result} c={ruffiniC} />}
                 <Result
                   label="Resultado por división sintética (Ruffini)"
                   math={`Q(x) = ${divData.result.quotient.toLatex('x')},\\qquad R = P\\left(${ruffiniC?.toLatex() ?? ''}\\right) = ${divData.result.remainder.toLatex()}`}

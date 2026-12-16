@@ -112,33 +112,48 @@ export function syntheticDivision(p: Poly, c: Rational): RuffiniResult {
       ? `x + ${c.abs().toLatex()}`
       : `x - ${c.toLatex()}`;
 
-  const colSteps = topRow.slice(1).map((coef, idx) => {
+  const columnSteps: Step[] = topRow.slice(1).map((coef, idx) => {
+    const colNum = idx + 2;
     const prev = bottomRow[idx];
     const prod = mulRow[idx + 1]!;
     const sum = bottomRow[idx + 1];
-    return `\\text{Col. } ${idx + 2}:\\; ${prev.toLatexParen()}\\cdot${c.toLatexParen()} = ${prod.toLatex()},\\quad ${coef.toLatex()} + ${prod.toLatexParen()} = ${sum.toLatex()}`;
+    return {
+      title: `Columna ${colNum}: multiplicamos por c = ${c.toString()} y sumamos`,
+      detail: `Multiplicamos el resultado anterior (${prev.toString()}) por c = ${c.toString()}, lo anotamos en la fila intermedia y lo sumamos con ${coef.toString()}.`,
+      math: [
+        `\\text{Producto: } ${prev.toLatexParen()} \\cdot ${c.toLatexParen()} = ${prod.toLatex()}`,
+        `\\text{Suma: } ${coef.toLatex()} + ${prod.toLatexParen()} = ${sum.toLatex()}`,
+      ],
+    };
   });
 
   const steps: Step[] = [
     {
-      title: `Bajamos el primer coeficiente (${topRow[0].toString()})`,
-      detail: `Colocamos c = ${c.toString()} a la izquierda y escribimos todos los coeficientes de P(x) en orden descendente.`,
-      math: [`\\text{Coeficientes: } [${topRow.map((v) => v.toLatex()).join(',\\,')}]`],
-    },
-    {
-      title: `Multiplicamos por c = ${c.toString()} y sumamos columna por columna`,
+      title: `Armamos el cuadrito de Ruffini con c = ${c.toString()}`,
       detail:
-        'Cada resultado de la fila inferior se multiplica por c y se suma al siguiente coeficiente.',
-      math: colSteps,
+        'Escribimos todos los coeficientes de P(x) en orden descendente (incluyendo ceros si falta alguna potencia) y colocamos c a la izquierda de la barra vertical.',
+      math: [
+        `P(x) = ${p.toLatex('x')},\\qquad \\text{Divisor: } (${divisorLatex}) \\Rightarrow c = ${c.toLatex()}`,
+        `\\text{Fila superior: } [${topRow.map((v) => v.toLatex()).join(',\\,')}]`,
+      ],
     },
     {
-      title: 'Leemos el cociente, el residuo y el teorema del factor',
+      title: `Columna 1: bajamos el primer coeficiente (${topRow[0].toString()})`,
+      detail: 'El coeficiente principal baja directamente a la fila inferior sin modificarse.',
+      math: [`b_{1} = ${topRow[0].toLatex()}`],
+    },
+    ...columnSteps,
+    {
+      title: 'Leemos el cociente Q(x), el residuo R y el teorema del factor',
       detail: remainder.isZero()
-        ? `Como P(${c.toString()}) = 0, (${divisorLatex}) es un factor exacto de P(x).`
-        : `El último número es el residuo y coincide con P(${c.toString()}) = ${remainder.toLatex()}.`,
+        ? `Los primeros ${bottomRow.length - 1} números forman Q(x) (un grado menor que P) y como R = 0, (${divisorLatex}) divide exactamente a P(x).`
+        : `Los primeros ${bottomRow.length - 1} números forman Q(x) y el número encerrado al final es el residuo R = P(${c.toString()}).`,
       math: [
-        `\\text{Fila inferior: } [${bottomRow.map((v) => v.toLatex()).join(',\\,')}]`,
-        `Q(x) = ${quotient.toLatex('x')},\\qquad P\\left(${c.toLatex()}\\right) = R = ${remainder.toLatex()}`,
+        `\\text{Fila inferior: } [${bottomRow
+          .slice(0, -1)
+          .map((v) => v.toLatex())
+          .join(',\\,')}] \\;\\big|\\; \\boxed{${remainder.toLatex()}}`,
+        `Q(x) = ${quotient.toLatex('x')},\\qquad R = P\\left(${c.toLatex()}\\right) = ${remainder.toLatex()}`,
       ],
       tone: 'result',
     },
