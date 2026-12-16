@@ -8,7 +8,7 @@ export interface InductionProof {
   steps: Step[];
 }
 
-/** Genera la demostración completa por inducción y verifica el caso numérico n. */
+/** Genera la demostración completa por inducción verificando lado izquierdo = lado derecho paso a paso. */
 export function buildInductionProof(
   template: InduccionState['template'],
   n: number,
@@ -20,24 +20,53 @@ export function buildInductionProof(
     return {
       title: 'Suma de los primeros n naturales',
       statementLatex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}',
-      checkLatex: `\\text{Para } n = ${n}:\\quad 1 + 2 + \\cdots + ${n} = ${lhs} = \\frac{${n}(${n + 1})}{2}`,
+      checkLatex: `\\text{Verificación con } n = ${n}:\\quad \\text{LI} = 1 + 2 + \\cdots + ${n} = ${lhs},\\qquad \\text{LD} = \\frac{${n}(${n + 1})}{2} = ${lhs}`,
       steps: [
         {
-          title: 'Paso 1: Caso base (n = 1)',
-          detail: 'Comprobamos que ambos lados coinciden cuando n = 1.',
-          math: ['\\text{Izquierda: } 1,\\qquad \\text{Derecha: } \\frac{1(1+1)}{2} = 1'],
-        },
-        {
-          title: 'Paso 2: Hipótesis inductiva',
-          detail: 'Suponemos que la igualdad se cumple para un entero positivo arbitrario k.',
-          math: ['1 + 2 + \\cdots + k = \\frac{k(k+1)}{2}'],
-        },
-        {
-          title: 'Paso 3: Paso inductivo (demostrar para k + 1)',
-          detail: 'Sumamos k + 1 a ambos lados y factorizamos el término común.',
+          title: 'Caso base (n = 1): evaluamos lado izquierdo y lado derecho',
+          detail: 'Sustituimos n = 1 en ambos lados por separado para comprobar que coinciden.',
           math: [
-            '\\sum_{i=1}^{k+1} i = \\frac{k(k+1)}{2} + (k+1) = (k+1)\\left(\\frac{k}{2} + 1\\right) = \\frac{(k+1)(k+2)}{2}',
+            '\\text{LI}(1) = \\sum_{i=1}^{1} i = 1',
+            '\\text{LD}(1) = \\frac{1(1+1)}{2} = \\frac{2}{2} = 1',
+            '\\text{LI}(1) = \\text{LD}(1) \\quad \\checkmark',
           ],
+        },
+        {
+          title: 'Hipótesis inductiva (suponemos verdadero para n = k)',
+          detail: 'Asumimos que la igualdad se cumple para un número natural arbitrario k ≥ 1.',
+          math: ['\\text{HI:}\\quad 1 + 2 + \\cdots + k = \\frac{k(k+1)}{2}'],
+        },
+        {
+          title: 'Tesis inductiva (meta a la que debemos llegar para n = k + 1)',
+          detail:
+            'Reemplazamos n por k + 1 en la fórmula original para saber exactamente a qué expresión del lado derecho debemos llegar.',
+          math: [
+            '\\text{Por demostrar:}\\quad \\underbrace{1 + 2 + \\cdots + k + (k+1)}_{\\text{LI}(k+1)} = \\underbrace{\\frac{(k+1)((k+1)+1)}{2}}_{\\text{LD}(k+1)} = \\frac{(k+1)(k+2)}{2}',
+          ],
+        },
+        {
+          title: 'Partimos del lado izquierdo y aplicamos la hipótesis inductiva',
+          detail:
+            'Agrupamos los primeros k sumandos para sustituirlos por la expresión de la hipótesis inductiva.',
+          math: [
+            '\\text{LI}(k+1) = (1 + 2 + \\cdots + k) + (k+1)',
+            '\\text{LI}(k+1) = \\frac{k(k+1)}{2} + (k+1)',
+          ],
+        },
+        {
+          title: 'Operamos algebraicamente con denominador común',
+          detail:
+            'Escribimos (k + 1) con denominador 2, sumamos y factorizamos el término común (k + 1).',
+          math: [
+            '\\text{LI}(k+1) = \\frac{k(k+1)}{2} + \\frac{2(k+1)}{2}',
+            '\\text{LI}(k+1) = \\frac{k(k+1) + 2(k+1)}{2} = \\frac{(k+1)(k+2)}{2}',
+          ],
+        },
+        {
+          title: 'Conclusión: lado izquierdo igual al lado derecho',
+          detail:
+            'Llegamos exactamente a la expresión de la tesis inductiva. Por el principio de inducción matemática, la fórmula vale para todo n ∈ ℕ.',
+          math: ['\\text{LI}(k+1) = \\frac{(k+1)(k+2)}{2} = \\text{LD}(k+1) \\quad \\blacksquare'],
           tone: 'result',
         },
       ],
@@ -49,21 +78,51 @@ export function buildInductionProof(
     return {
       title: 'Suma de los primeros n cuadrados',
       statementLatex: '\\sum_{i=1}^{n} i^{2} = \\frac{n(n+1)(2n+1)}{6}',
-      checkLatex: `\\text{Para } n = ${n}:\\quad 1^{2} + 2^{2} + \\cdots + ${n}^{2} = ${lhs}`,
+      checkLatex: `\\text{Verificación con } n = ${n}:\\quad \\text{LI} = 1^{2} + \\cdots + ${n}^{2} = ${lhs},\\qquad \\text{LD} = \\frac{${n}(${n + 1})(${2 * n + 1})}{6} = ${lhs}`,
       steps: [
         {
-          title: 'Paso 1: Caso base (n = 1)',
-          math: ['1^{2} = 1 = \\frac{1(2)(3)}{6}'],
-        },
-        {
-          title: 'Paso 2: Hipótesis inductiva',
-          math: ['\\sum_{i=1}^{k} i^{2} = \\frac{k(k+1)(2k+1)}{6}'],
-        },
-        {
-          title: 'Paso 3: Paso inductivo (k → k + 1)',
-          detail: 'Sumamos (k + 1)² y factorizamos (k + 1) sobre el denominador común 6.',
+          title: 'Caso base (n = 1): evaluamos lado izquierdo y lado derecho',
+          detail: 'Comprobamos ambos lados por separado para n = 1.',
           math: [
-            '\\frac{k(k+1)(2k+1)}{6} + (k+1)^{2} = \\frac{(k+1)(2k^{2} + 7k + 6)}{6} = \\frac{(k+1)(k+2)(2k+3)}{6}',
+            '\\text{LI}(1) = 1^{2} = 1',
+            '\\text{LD}(1) = \\frac{1(1+1)(2(1)+1)}{6} = \\frac{1 \\cdot 2 \\cdot 3}{6} = 1',
+            '\\text{LI}(1) = \\text{LD}(1) \\quad \\checkmark',
+          ],
+        },
+        {
+          title: 'Hipótesis inductiva (suponemos verdadero para n = k)',
+          math: ['\\text{HI:}\\quad 1^{2} + 2^{2} + \\cdots + k^{2} = \\frac{k(k+1)(2k+1)}{6}'],
+        },
+        {
+          title: 'Tesis inductiva (meta a la que debemos llegar para n = k + 1)',
+          detail: 'Sustituimos n por k + 1 en el lado derecho para fijar la meta exacta.',
+          math: [
+            '\\text{LD}(k+1) = \\frac{(k+1)((k+1)+1)(2(k+1)+1)}{6} = \\frac{(k+1)(k+2)(2k+3)}{6}',
+          ],
+        },
+        {
+          title: 'Partimos del lado izquierdo y sustituimos la hipótesis inductiva',
+          detail: 'Separamos los primeros k cuadrados y reemplazamos usando la hipótesis.',
+          math: [
+            '\\text{LI}(k+1) = (1^{2} + 2^{2} + \\cdots + k^{2}) + (k+1)^{2}',
+            '\\text{LI}(k+1) = \\frac{k(k+1)(2k+1)}{6} + (k+1)^{2}',
+          ],
+        },
+        {
+          title: 'Sumamos sobre denominador común 6 y factorizamos (k + 1)',
+          detail: 'Expandimos el polinomio cuadrático interior y lo factorizamos.',
+          math: [
+            '\\text{LI}(k+1) = \\frac{k(k+1)(2k+1) + 6(k+1)^{2}}{6}',
+            '\\text{LI}(k+1) = \\frac{(k+1)\\bigl[k(2k+1) + 6(k+1)\\bigr]}{6}',
+            '\\text{LI}(k+1) = \\frac{(k+1)(2k^{2} + 7k + 6)}{6} = \\frac{(k+1)(k+2)(2k+3)}{6}',
+          ],
+        },
+        {
+          title: 'Conclusión: lado izquierdo igual al lado derecho',
+          detail:
+            'Ambos lados coinciden exactamente; la identidad queda demostrada para todo n ∈ ℕ.',
+          math: [
+            '\\text{LI}(k+1) = \\frac{(k+1)(k+2)(2k+3)}{6} = \\text{LD}(k+1) \\quad \\blacksquare',
           ],
           tone: 'result',
         },
@@ -76,20 +135,42 @@ export function buildInductionProof(
     return {
       title: 'Suma de los primeros n números impares',
       statementLatex: '\\sum_{i=1}^{n} (2i - 1) = n^{2}',
-      checkLatex: `\\text{Para } n = ${n}:\\quad 1 + 3 + \\cdots + ${2 * n - 1} = ${lhs} = ${n}^{2}`,
+      checkLatex: `\\text{Verificación con } n = ${n}:\\quad \\text{LI} = 1 + 3 + \\cdots + ${2 * n - 1} = ${lhs},\\qquad \\text{LD} = ${n}^{2} = ${lhs}`,
       steps: [
         {
-          title: 'Paso 1: Caso base (n = 1)',
-          math: ['2(1) - 1 = 1 = 1^{2}'],
+          title: 'Caso base (n = 1): evaluamos lado izquierdo y lado derecho',
+          math: [
+            '\\text{LI}(1) = 2(1) - 1 = 1',
+            '\\text{LD}(1) = 1^{2} = 1',
+            '\\text{LI}(1) = \\text{LD}(1) \\quad \\checkmark',
+          ],
         },
         {
-          title: 'Paso 2: Hipótesis inductiva',
-          math: ['\\sum_{i=1}^{k} (2i - 1) = k^{2}'],
+          title: 'Hipótesis inductiva (suponemos verdadero para n = k)',
+          math: ['\\text{HI:}\\quad 1 + 3 + \\cdots + (2k - 1) = k^{2}'],
         },
         {
-          title: 'Paso 3: Paso inductivo (k → k + 1)',
-          detail: 'Al añadir el siguiente impar 2k + 1 aparece el trinomio cuadrado perfecto.',
-          math: ['k^{2} + (2(k+1) - 1) = k^{2} + 2k + 1 = (k+1)^{2}'],
+          title: 'Tesis inductiva (meta para n = k + 1)',
+          detail:
+            'El siguiente número impar es 2(k + 1) − 1 = 2k + 1 y la meta del lado derecho es (k + 1)².',
+          math: ['\\text{Por demostrar:}\\quad 1 + 3 + \\cdots + (2k - 1) + (2k + 1) = (k+1)^{2}'],
+        },
+        {
+          title: 'Partimos del lado izquierdo y sustituimos la hipótesis inductiva',
+          math: [
+            '\\text{LI}(k+1) = \\bigl(1 + 3 + \\cdots + (2k - 1)\\bigr) + (2k + 1)',
+            '\\text{LI}(k+1) = k^{2} + 2k + 1',
+          ],
+        },
+        {
+          title: 'Factorizamos el trinomio cuadrado perfecto',
+          detail: 'Reconocemos que k² + 2k + 1 es exactamente el desarrollo de (k + 1)².',
+          math: ['\\text{LI}(k+1) = k^{2} + 2k + 1 = (k+1)^{2}'],
+        },
+        {
+          title: 'Conclusión: lado izquierdo igual al lado derecho',
+          detail: 'Queda demostrado para todo n ∈ ℕ.',
+          math: ['\\text{LI}(k+1) = (k+1)^{2} = \\text{LD}(k+1) \\quad \\blacksquare'],
           tone: 'result',
         },
       ],
@@ -101,20 +182,41 @@ export function buildInductionProof(
     return {
       title: 'Suma geométrica de potencias de 2',
       statementLatex: '\\sum_{i=0}^{n} 2^{i} = 2^{n+1} - 1',
-      checkLatex: `\\text{Para } n = ${n}:\\quad 1 + 2 + \\cdots + 2^{${n}} = ${lhs} = 2^{${n + 1}} - 1`,
+      checkLatex: `\\text{Verificación con } n = ${n}:\\quad \\text{LI} = 1 + 2 + \\cdots + 2^{${n}} = ${lhs},\\qquad \\text{LD} = 2^{${n + 1}} - 1 = ${lhs}`,
       steps: [
         {
-          title: 'Paso 1: Caso base (n = 0)',
-          math: ['2^{0} = 1 = 2^{1} - 1'],
+          title: 'Caso base (n = 0): evaluamos lado izquierdo y lado derecho',
+          math: [
+            '\\text{LI}(0) = 2^{0} = 1',
+            '\\text{LD}(0) = 2^{0+1} - 1 = 2 - 1 = 1',
+            '\\text{LI}(0) = \\text{LD}(0) \\quad \\checkmark',
+          ],
         },
         {
-          title: 'Paso 2: Hipótesis inductiva',
-          math: ['\\sum_{i=0}^{k} 2^{i} = 2^{k+1} - 1'],
+          title: 'Hipótesis inductiva (suponemos verdadero para n = k)',
+          math: ['\\text{HI:}\\quad 2^{0} + 2^{1} + \\cdots + 2^{k} = 2^{k+1} - 1'],
         },
         {
-          title: 'Paso 3: Paso inductivo (k → k + 1)',
-          detail: 'Sumamos 2^(k+1) y agrupamos las dos potencias iguales.',
-          math: ['(2^{k+1} - 1) + 2^{k+1} = 2 \\cdot 2^{k+1} - 1 = 2^{k+2} - 1'],
+          title: 'Tesis inductiva (meta para n = k + 1)',
+          detail: 'Al reemplazar n por k + 1 en el lado derecho, nuestra meta es 2^(k+2) − 1.',
+          math: ['\\text{LD}(k+1) = 2^{(k+1)+1} - 1 = 2^{k+2} - 1'],
+        },
+        {
+          title: 'Partimos del lado izquierdo y sustituimos la hipótesis inductiva',
+          math: [
+            '\\text{LI}(k+1) = (2^{0} + 2^{1} + \\cdots + 2^{k}) + 2^{k+1}',
+            '\\text{LI}(k+1) = (2^{k+1} - 1) + 2^{k+1}',
+          ],
+        },
+        {
+          title: 'Agrupamos potencias con la misma base',
+          detail: 'Sumar dos veces 2^(k+1) equivale a multiplicar por 2¹ y sumar los exponentes.',
+          math: ['\\text{LI}(k+1) = 2^{k+1} + 2^{k+1} - 1 = 2 \\cdot 2^{k+1} - 1 = 2^{k+2} - 1'],
+        },
+        {
+          title: 'Conclusión: lado izquierdo igual al lado derecho',
+          detail: 'Llegamos exactamente a la meta de la tesis inductiva para todo n ≥ 0.',
+          math: ['\\text{LI}(k+1) = 2^{k+2} - 1 = \\text{LD}(k+1) \\quad \\blacksquare'],
           tone: 'result',
         },
       ],
@@ -125,22 +227,42 @@ export function buildInductionProof(
   return {
     title: 'Divisibilidad por 3',
     statementLatex: '3 \\mid (n^{3} - n)\\quad \\forall\\, n \\in \\mathbb{N}',
-    checkLatex: `\\text{Para } n = ${n}:\\quad ${n}^{3} - ${n} = ${val} = 3 \\cdot ${val / 3n}`,
+    checkLatex: `\\text{Verificación con } n = ${n}:\\quad ${n}^{3} - ${n} = ${val} = 3 \\cdot ${val / 3n}`,
     steps: [
       {
-        title: 'Paso 1: Caso base (n = 1)',
-        math: ['1^{3} - 1 = 0 = 3 \\cdot 0'],
+        title: 'Caso base (n = 1): verificamos que es múltiplo de 3',
+        math: ['1^{3} - 1 = 0 = 3 \\cdot 0 \\quad \\checkmark'],
       },
       {
-        title: 'Paso 2: Hipótesis inductiva',
-        detail: 'Suponemos que existe un entero m tal que k³ − k = 3m.',
-        math: ['k^{3} - k = 3m'],
+        title: 'Hipótesis inductiva (suponemos verdadero para n = k)',
+        detail: 'Suponemos que existe un entero m tal que k³ − k es múltiplo de 3.',
+        math: ['\\text{HI:}\\quad k^{3} - k = 3m \\quad (m \\in \\mathbb{Z})'],
       },
       {
-        title: 'Paso 3: Paso inductivo (k → k + 1)',
-        detail: 'Expandimos (k + 1)³ − (k + 1) y sustituimos la hipótesis inductiva.',
+        title: 'Tesis inductiva (meta para n = k + 1)',
+        detail:
+          'Debemos demostrar que (k + 1)³ − (k + 1) también puede escribirse como 3 veces un entero.',
+        math: ['\\text{Por demostrar:}\\quad (k+1)^{3} - (k+1) = 3q \\quad (q \\in \\mathbb{Z})'],
+      },
+      {
+        title: 'Expandimos el lado izquierdo y reagrupamos k³ − k',
+        detail: 'Desarrollamos el cubo del binomio (k + 1)³ = k³ + 3k² + 3k + 1.',
         math: [
-          '(k+1)^{3} - (k+1) = (k^{3} - k) + 3k^{2} + 3k = 3m + 3(k^{2} + k) = 3(m + k^{2} + k)',
+          '(k+1)^{3} - (k+1) = (k^{3} + 3k^{2} + 3k + 1) - k - 1',
+          '(k+1)^{3} - (k+1) = (k^{3} - k) + 3k^{2} + 3k',
+        ],
+      },
+      {
+        title: 'Sustituimos la hipótesis inductiva y factorizamos el 3',
+        detail: 'Reemplazamos (k³ − k) por 3m y sacamos factor común 3.',
+        math: ['(k+1)^{3} - (k+1) = 3m + 3k^{2} + 3k', '(k+1)^{3} - (k+1) = 3(m + k^{2} + k)'],
+      },
+      {
+        title: 'Conclusión: es múltiplo de 3',
+        detail:
+          'Como m + k² + k es un número entero, queda demostrado que 3 divide a (k + 1)³ − (k + 1) para todo n ∈ ℕ.',
+        math: [
+          '(k+1)^{3} - (k+1) = 3q,\\quad q = m + k^{2} + k \\in \\mathbb{Z} \\quad \\blacksquare',
         ],
         tone: 'result',
       },
