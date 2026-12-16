@@ -7,6 +7,7 @@ import {
   identity,
   inverse,
   inverseByIdentitySteps,
+  inverseSteps,
   multiply,
   parseGrid,
   rowEchelon,
@@ -92,6 +93,9 @@ describe('Unidad 1: Matrices y determinantes', () => {
     ]);
     expect(sarrusSteps(a!).value.equals(determinant(a!))).toBe(true);
     expect(inverse(a!)).not.toBeNull();
+    const adjInv = inverseSteps(a!);
+    expect(adjInv.steps.some((step) => step.title.includes('cofactor uno por uno'))).toBe(true);
+    expect(adjInv.steps[1].math).toHaveLength(9);
   });
 
   it('calcula la forma escalonada (REF) sin eliminar arriba de los pivotes', () => {

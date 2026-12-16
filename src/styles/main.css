@@ -2199,3 +2199,38 @@ body {
   color: var(--orange-ink);
   font-size: 0.8125rem;
 }
+
+/* Controles interactivos debajo de visualizaciones como Torre de Hanoi. */
+.visual-card {
+  margin: 0 auto 18px;
+  max-width: 460px;
+}
+.visual-card .rank-graph {
+  margin-bottom: 10px;
+}
+.hanoi-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-alt);
+}
+.hanoi-status {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--navy-900);
+  text-align: center;
+}
+.hanoi-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.hanoi-buttons button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -252,12 +252,14 @@ function PolyGraph({
   poly,
   points = [],
   highlightX,
+  tangents = [],
 }: {
   poly: Poly;
   points?: [number, number][];
   highlightX?: number;
+  tangents?: { x: number; fx: number; nextX: number; iter: number }[];
 }) {
-  const xs = points.map(([x]) => x);
+  const xs = [...points.map(([x]) => x), ...tangents.flatMap((t) => [t.x, t.nextX])];
   if (highlightX !== undefined && Number.isFinite(highlightX)) xs.push(highlightX);
   const minX = Math.min(-3, ...xs) - 1;
   const maxX = Math.max(3, ...xs) + 1;
@@ -268,27 +270,70 @@ function PolyGraph({
     const y = poly.evaluateNumber(x);
     if (Number.isFinite(y)) samples.push([x, Math.max(-40, Math.min(40, y))]);
   }
-  const ys = [...samples.map(([, y]) => y), ...points.map(([, y]) => y), 0];
+  const ys = [
+    ...samples.map(([, y]) => y),
+    ...points.map(([, y]) => y),
+    ...tangents.map((t) => Math.max(-40, Math.min(40, t.fx))),
+    0,
+  ];
   const minY = Math.min(...ys, -2);
   const maxY = Math.max(...ys, 2);
   const spanY = Math.max(maxY - minY, 2);
 
   const toX = (x: number) => 24 + ((x - minX) / (maxX - minX)) * 292;
-  const toY = (y: number) => 200 - ((y - minY) / spanY) * 176;
+  const toY = (y: number) => 196 - ((y - minY) / spanY) * 172;
   const d = samples
     .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${toX(x).toFixed(1)},${toY(y).toFixed(1)}`)
     .join(' ');
+  const hasTangents = tangents.length > 0;
 
   return (
     <svg
       className="rank-graph"
-      viewBox="0 0 340 220"
+      viewBox={`0 0 340 ${hasTangents ? 238 : 220}`}
       role="img"
       aria-label="Gráfica del polinomio real sobre el plano cartesiano."
     >
       <line x1="20" y1={toY(0)} x2="320" y2={toY(0)} stroke="#b7c4cc" strokeWidth="1.2" />
-      <line x1={toX(0)} y1="16" x2={toX(0)} y2="204" stroke="#b7c4cc" strokeWidth="1.2" />
+      <line x1={toX(0)} y1="16" x2={toX(0)} y2="200" stroke="#b7c4cc" strokeWidth="1.2" />
       <path d={d} fill="none" stroke="#176184" strokeWidth="2.4" />
+      {tangents.map((t) => {
+        const clampedFx = Math.max(-40, Math.min(40, t.fx));
+        return (
+          <g key={`tan-${t.iter}`}>
+            <line
+              x1={toX(t.x)}
+              y1={toY(0)}
+              x2={toX(t.x)}
+              y2={toY(clampedFx)}
+              stroke="#9ab4c4"
+              strokeWidth="1.2"
+              strokeDasharray="3 3"
+            />
+            <line
+              x1={toX(t.x)}
+              y1={toY(clampedFx)}
+              x2={toX(t.nextX)}
+              y2={toY(0)}
+              stroke="#dc8307"
+              strokeWidth="1.8"
+              strokeDasharray="5 3"
+            />
+            <circle cx={toX(t.x)} cy={toY(clampedFx)} r="3.5" fill="#dc8307" />
+            <text
+              x={toX(t.x)}
+              y={Math.min(208, toY(0) + 13)}
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="IBM Plex Mono, monospace"
+              fontWeight="600"
+              fill="#8b5100"
+            >
+              x{t.iter}
+            </text>
+          </g>
+        );
+      })}
       {points.map(([x, y], idx) => (
         <circle key={idx} cx={toX(x)} cy={toY(y)} r="4.5" fill="#dc8307" />
       ))}
@@ -299,6 +344,11 @@ function PolyGraph({
           r="5"
           fill="#1b7a52"
         />
+      )}
+      {hasTangents && (
+        <text x="170" y="228" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#526572">
+          — P(x) · -- Tangentes de Newton · ● Raíz aproximada
+        </text>
       )}
     </svg>
   );
@@ -870,7 +920,14 @@ export function PolinomiosModule(props: ModuleProps) {
               <EmptyResult />
             ) : (
               <>
-                <PolyGraph poly={polyP} highlightX={newtonData.finalX} />
+                <PolyGraph
+                  poly={polyP}
+                  highlightX={newtonData.finalX}
+                  tangents={newtonData.rows
+                    .slice(0, 3)
+                    .filter((r): r is typeof r & { nextX: number } => r.nextX !== null)
+                    .map((r) => ({ x: r.x, fx: r.fx, nextX: r.nextX, iter: r.iter }))}
+                />
                 <Result
                   label="Aproximación por Newton-Raphson"
                   math={`x_{${newtonData.rows.length}} \\approx ${newtonData.finalX.toFixed(6)},\\qquad P(x) \\approx ${polyP.evaluateNumber(newtonData.finalX).toExponential(2)}`}

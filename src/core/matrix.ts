@@ -500,6 +500,36 @@ export function inverseSteps(m: Matrix): { steps: Step[]; inverse: Matrix | null
       inverse: null,
     };
   }
+  const n = rows(m);
+  const detMat = (x: Matrix) =>
+    matrixLatex(x, (v) => v.toLatex())
+      .replace('\\left(', '\\left|')
+      .replace('\\right)', '\\right|');
+  const cofactorEquations: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const rowExprs: string[] = [];
+    for (let j = 0; j < n; j++) {
+      const sub = minor(m, i, j);
+      const d = detGeneric(sub, RationalRing);
+      const sign = (i + j) % 2 === 0 ? '+' : '-';
+      const c = (i + j) % 2 === 0 ? d : d.neg();
+      if (n === 2) {
+        rowExprs.push(`C_{${i + 1}${j + 1}} = ${sign}${d.toLatexParen()} = ${c.toLatex()}`);
+      } else if (n === 3) {
+        cofactorEquations.push(
+          `C_{${i + 1}${j + 1}} = (${sign}1)${detMat(sub)} = (${sign}1) \\cdot ${d.toLatexParen()} = ${c.toLatex()}`,
+        );
+      } else {
+        rowExprs.push(
+          `C_{${i + 1}${j + 1}} = (${sign}1) \\cdot ${d.toLatexParen()} = ${c.toLatex()}`,
+        );
+      }
+    }
+    if (rowExprs.length) {
+      cofactorEquations.push(rowExprs.join(',\\quad '));
+    }
+  }
+
   const cof = cofactorMatrix(m);
   const adj = transpose(cof);
   const inv = scale(adj, det.inv());
@@ -512,8 +542,14 @@ export function inverseSteps(m: Matrix): { steps: Step[]; inverse: Matrix | null
       ],
     },
     {
-      title: 'Matriz de cofactores',
-      detail: 'Cada entrada es $C_{ij} = (-1)^{i+j}\\det(M_{ij})$.',
+      title: 'Calculamos cada cofactor uno por uno',
+      detail:
+        'Para cada posición (i, j), eliminamos su fila y columna, calculamos el determinante del menor y aplicamos el signo (−1)^(i+j).',
+      math: cofactorEquations,
+    },
+    {
+      title: 'Armamos la matriz de cofactores',
+      detail: 'Colocamos cada valor $C_{ij}$ en su posición correspondiente.',
       math: [`C = ${ratLatex(cof)}`],
     },
     {

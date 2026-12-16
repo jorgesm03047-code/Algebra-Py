@@ -24,10 +24,14 @@ function ArgandPlane({
   points,
   polygon = false,
   circleRadius,
+  parallelogram,
+  angleArc,
 }: {
   points: ArgandPoint[];
   polygon?: boolean;
   circleRadius?: number;
+  parallelogram?: { a: [number, number]; b: [number, number]; sum: [number, number] };
+  angleArc?: { deg: number; rad: number; r: number };
 }) {
   const maxVal = Math.max(
     ...points.flatMap((p) => [Math.abs(p.re), Math.abs(p.im)]),
@@ -39,6 +43,23 @@ function ArgandPlane({
   const cy = 150;
   const toX = (re: number) => cx + re * scale;
   const toY = (im: number) => cy - im * scale;
+
+  const arcPath = (() => {
+    if (!angleArc || angleArc.r <= 1e-6 || Math.abs(angleArc.rad) < 1e-3) return null;
+    const arcR = Math.min(34, Math.max(18, angleArc.r * scale * 0.42));
+    const endX = cx + arcR * Math.cos(angleArc.rad);
+    const endY = cy - arcR * Math.sin(angleArc.rad);
+    const largeArc = Math.abs(angleArc.rad) > Math.PI ? 1 : 0;
+    const sweep = angleArc.rad >= 0 ? 0 : 1;
+    const midAngle = angleArc.rad / 2;
+    const labelX = cx + (arcR + 14) * Math.cos(midAngle);
+    const labelY = cy - (arcR + 14) * Math.sin(midAngle);
+    return {
+      d: `M ${(cx + arcR).toFixed(1)} ${cy} A ${arcR.toFixed(1)} ${arcR.toFixed(1)} 0 ${largeArc} ${sweep} ${endX.toFixed(1)} ${endY.toFixed(1)}`,
+      labelX,
+      labelY,
+    };
+  })();
 
   return (
     <svg
@@ -64,6 +85,38 @@ function ArgandPlane({
           strokeDasharray="4 4"
           strokeWidth="1.4"
         />
+      )}
+      {parallelogram && (
+        <g stroke="#8da6b5" strokeWidth="1.4" strokeDasharray="4 3">
+          <line
+            x1={toX(parallelogram.a[0])}
+            y1={toY(parallelogram.a[1])}
+            x2={toX(parallelogram.sum[0])}
+            y2={toY(parallelogram.sum[1])}
+          />
+          <line
+            x1={toX(parallelogram.b[0])}
+            y1={toY(parallelogram.b[1])}
+            x2={toX(parallelogram.sum[0])}
+            y2={toY(parallelogram.sum[1])}
+          />
+        </g>
+      )}
+      {arcPath && (
+        <g>
+          <path d={arcPath.d} fill="none" stroke="#dc8307" strokeWidth="2" />
+          <text
+            x={arcPath.labelX}
+            y={arcPath.labelY}
+            dy=".35em"
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="700"
+            fill="#8b5100"
+          >
+            θ
+          </text>
+        </g>
       )}
       {polygon && points.length >= 3 && (
         <polygon
@@ -112,7 +165,7 @@ function SignalVisual({
   return (
     <svg
       className="rank-graph"
-      viewBox="0 0 340 220"
+      viewBox="0 0 340 244"
       role="img"
       aria-label="Superposición de dos ondas sinusoidales sumadas mediante fasores complejos."
     >
@@ -137,6 +190,36 @@ function SignalVisual({
         stroke="#176184"
         strokeWidth="2.6"
       />
+      <g fontSize="10.5" fontWeight="600">
+        <line
+          x1="28"
+          y1="226"
+          x2="46"
+          y2="226"
+          stroke="#7aa8c2"
+          strokeWidth="2"
+          strokeDasharray="4 2"
+        />
+        <text x="52" y="230" fill="#526572">
+          Onda 1
+        </text>
+        <line
+          x1="118"
+          y1="226"
+          x2="136"
+          y2="226"
+          stroke="#e5a13d"
+          strokeWidth="2"
+          strokeDasharray="4 2"
+        />
+        <text x="142" y="230" fill="#8b5100">
+          Onda 2
+        </text>
+        <line x1="210" y1="226" x2="228" y2="226" stroke="#176184" strokeWidth="2.6" />
+        <text x="234" y="230" fill="#145779">
+          Suma resultante
+        </text>
+      </g>
     </svg>
   );
 }
@@ -514,6 +597,18 @@ export function ComplejosModule(props: ModuleProps) {
                         ]
                       : []),
                   ]}
+                  parallelogram={
+                    arith.result && (s.op === 'suma' || s.op === 'resta')
+                      ? {
+                          a: [z1.re.toNumber(), z1.im.toNumber()],
+                          b:
+                            s.op === 'suma'
+                              ? [z2.re.toNumber(), z2.im.toNumber()]
+                              : [-z2.re.toNumber(), -z2.im.toNumber()],
+                          sum: [arith.result.re.toNumber(), arith.result.im.toNumber()],
+                        }
+                      : undefined
+                  }
                 />
                 <Result label="Resultado exacto" math={arith.label}>
                   <div className="result-metrics">
@@ -566,6 +661,7 @@ export function ComplejosModule(props: ModuleProps) {
                       : []),
                   ]}
                   circleRadius={polarData.r}
+                  angleArc={{ deg: polarData.thetaDeg, rad: polarData.thetaRad, r: polarData.r }}
                 />
                 <Result
                   label="Forma polar, Euler y De Moivre"

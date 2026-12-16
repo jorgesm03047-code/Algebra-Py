@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   buildInductionProof,
   evaluateSeries,
@@ -21,39 +21,200 @@ import {
 
 function HanoiVisual({ n }: { n: number }) {
   const shown = Math.min(n, 6);
+  const simMoves = useMemo(() => hanoiMoves(shown), [shown]);
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    setStep(0);
+  }, [shown]);
+
+  const pegs = useMemo(() => {
+    const state: Record<'A' | 'B' | 'C', number[]> = {
+      A: Array.from({ length: shown }, (_, i) => shown - i),
+      B: [],
+      C: [],
+    };
+    for (let i = 0; i < Math.min(step, simMoves.length); i++) {
+      const m = simMoves[i];
+      const disk = state[m.from].pop();
+      if (disk !== undefined) state[m.to].push(disk);
+    }
+    return state;
+  }, [shown, simMoves, step]);
+
+  const lastMove = step > 0 ? simMoves[step - 1] : null;
+  const pegX: Record<'A' | 'B' | 'C', number> = { A: 80, B: 180, C: 280 };
   const colors = ['#176184', '#277aa1', '#4295ba', '#dc8307', '#e59d34', '#6d8a9c'];
+
+  return (
+    <div className="visual-card">
+      <svg
+        className="rank-graph"
+        viewBox="0 0 360 192"
+        role="img"
+        aria-label={`Torre de Hanoi con ${shown} discos, paso ${step} de ${simMoves.length}.`}
+      >
+        <rect x="20" y="158" width="320" height="8" rx="3" fill="#406179" />
+        {(['A', 'B', 'C'] as const).map((peg, idx) => (
+          <g key={peg}>
+            <rect x={pegX[peg] - 3} y="46" width="6" height="112" rx="3" fill="#8ca3b3" />
+            <text
+              x={pegX[peg]}
+              y="180"
+              textAnchor="middle"
+              fontSize="12"
+              fill="#1c3443"
+              fontWeight="600"
+            >
+              {['A (origen)', 'B (auxiliar)', 'C (destino)'][idx]}
+            </text>
+          </g>
+        ))}
+        {lastMove && (
+          <path
+            d={`M ${pegX[lastMove.from]} 34 Q ${(pegX[lastMove.from] + pegX[lastMove.to]) / 2} 8 ${pegX[lastMove.to]} 34`}
+            fill="none"
+            stroke="#dc8307"
+            strokeWidth="2"
+            strokeDasharray="4 3"
+          />
+        )}
+        {(['A', 'B', 'C'] as const).map((peg) =>
+          pegs[peg].map((disk, stackIdx) => {
+            const width = 26 + disk * 14;
+            const y = 144 - stackIdx * 16;
+            const isMoved = lastMove?.disk === disk && lastMove?.to === peg;
+            return (
+              <rect
+                key={`${peg}-${disk}`}
+                x={pegX[peg] - width / 2}
+                y={y}
+                width={width}
+                height="13"
+                rx="4"
+                fill={isMoved ? '#dc8307' : colors[(shown - disk) % colors.length]}
+              />
+            );
+          }),
+        )}
+      </svg>
+      <div className="hanoi-controls">
+        <span className="hanoi-status">
+          {lastMove
+            ? `Paso ${step} de ${simMoves.length} · Disco ${lastMove.disk}: ${lastMove.from} → ${lastMove.to}`
+            : `Estado inicial · 0 de ${simMoves.length} movimientos${n > 6 ? ' (simulación con 6 discos)' : ''}`}
+        </span>
+        <div className="hanoi-buttons">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={step === 0}
+            onClick={() => setStep((v) => Math.max(0, v - 1))}
+          >
+            ← Anterior
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={step >= simMoves.length}
+            onClick={() => setStep((v) => Math.min(simMoves.length, v + 1))}
+          >
+            Siguiente →
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={step === 0}
+            onClick={() => setStep(0)}
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PascalVisual({ rowsData, highlightRow }: { rowsData: bigint[][]; highlightRow: number }) {
+  const maxShown = Math.min(rowsData.length, 8);
+  const shown = rowsData.slice(0, maxShown);
+  const rowGap = 32;
+  const colGap = 42;
+  const width = Math.max(340, maxShown * colGap + 48);
+  const height = maxShown * rowGap + 44;
+  const posOf = (r: number, k: number) => ({
+    x: width / 2 + (k - r / 2) * colGap,
+    y: 26 + r * rowGap,
+  });
+  const demoRow = Math.min(highlightRow, maxShown - 1);
+
   return (
     <svg
       className="rank-graph"
-      viewBox="0 0 360 180"
+      viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label={`Torre de Hanoi con ${shown} discos en la varilla A.`}
+      aria-label={`Triángulo de Pascal hasta la fila ${maxShown - 1} con la fila ${highlightRow} resaltada.`}
     >
-      <rect x="20" y="150" width="320" height="8" rx="3" fill="#406179" />
-      {[80, 180, 280].map((x, idx) => (
-        <g key={x}>
-          <rect x={x - 3} y="38" width="6" height="112" rx="3" fill="#8ca3b3" />
-          <text x={x} y="172" textAnchor="middle" fontSize="13" fill="#1c3443" fontWeight="600">
-            {['A (origen)', 'B (auxiliar)', 'C (destino)'][idx]}
-          </text>
-        </g>
-      ))}
-      {Array.from({ length: shown }, (_, i) => {
-        const disk = shown - i;
-        const width = 26 + disk * 14;
-        const y = 136 - i * 16;
-        return (
-          <rect
-            key={disk}
-            x={80 - width / 2}
-            y={y}
-            width={width}
-            height="13"
-            rx="4"
-            fill={colors[i % colors.length]}
+      {demoRow >= 2 && (
+        <>
+          <line
+            x1={posOf(demoRow - 1, 0).x}
+            y1={posOf(demoRow - 1, 0).y + 11}
+            x2={posOf(demoRow, 1).x - 4}
+            y2={posOf(demoRow, 1).y - 12}
+            stroke="#dc8307"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
           />
-        );
-      })}
+          <line
+            x1={posOf(demoRow - 1, 1).x}
+            y1={posOf(demoRow - 1, 1).y + 11}
+            x2={posOf(demoRow, 1).x + 4}
+            y2={posOf(demoRow, 1).y - 12}
+            stroke="#dc8307"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
+          />
+        </>
+      )}
+      {shown.map((row, r) =>
+        row.map((val, k) => {
+          const { x, y } = posOf(r, k);
+          const isTarget = r === highlightRow;
+          const isDemoSum = demoRow >= 2 && r === demoRow && k === 1;
+          return (
+            <g key={`${r}-${k}`}>
+              <rect
+                x={x - 16}
+                y={y - 11}
+                width="32"
+                height="22"
+                rx="11"
+                fill={isDemoSum ? '#fff8ed' : isTarget ? '#e0eaf0' : '#f4f7f9'}
+                stroke={isDemoSum ? '#dc8307' : isTarget ? '#145779' : '#d8e2e8'}
+                strokeWidth={isTarget || isDemoSum ? '1.5' : '1'}
+              />
+              <text
+                x={x}
+                y={y}
+                dy=".35em"
+                textAnchor="middle"
+                fontSize="11"
+                fontFamily="IBM Plex Mono, monospace"
+                fontWeight={isTarget || isDemoSum ? '700' : '500'}
+                fill={isDemoSum ? '#8b5100' : isTarget ? '#145779' : '#23323d'}
+              >
+                {val.toString()}
+              </text>
+            </g>
+          );
+        }),
+      )}
+      <text x={width / 2} y={height - 10} textAnchor="middle" fontSize="10.5" fill="#526572">
+        {highlightRow >= maxShown
+          ? `Se muestran filas 0–${maxShown - 1}; la fila ${highlightRow} se usa en la expansión.`
+          : 'Cada número interior es la suma de los dos superiores · Fila n resaltada'}
+      </text>
     </svg>
   );
 }
@@ -381,38 +542,8 @@ export function InduccionModule(props: ModuleProps) {
               <EmptyResult />
             ) : (
               <>
-                <Result label="Expansión exacta" math={binomial.expansionLatex}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '4px',
-                      marginTop: '12px',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.88rem',
-                    }}
-                    aria-label="Triángulo de Pascal"
-                  >
-                    {binomial.pascal.map((row, r) => (
-                      <div
-                        key={r}
-                        style={{
-                          display: 'flex',
-                          gap: '10px',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          background: r === s.binomN ? '#dbeaf2' : 'transparent',
-                          fontWeight: r === s.binomN ? 600 : 400,
-                        }}
-                      >
-                        {row.map((val, k) => (
-                          <span key={k}>{val.toString()}</span>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                </Result>
+                <PascalVisual rowsData={binomial.pascal} highlightRow={s.binomN} />
+                <Result label="Expansión exacta" math={binomial.expansionLatex} />
                 <StudyGuide
                   title="Expandir (a + b)ⁿ con Pascal y el teorema del binomio"
                   summary="Cada término del desarrollo combina un coeficiente binomial C(n, k) con potencias cuya suma de exponentes siempre es n."
