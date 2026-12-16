@@ -3,7 +3,7 @@ import type { RouteId } from './share';
 export interface MatricesState {
   tab: 'operaciones' | 'reduccion' | 'determinantes' | 'hill';
   binaryOp: 'suma' | 'resta' | 'producto' | 'escalar' | 'transpuesta';
-  singleOp: 'gauss' | 'elementales' | 'inversa';
+  singleOp: 'escalonada' | 'gauss' | 'inversa-identidad' | 'inversa' | 'elementales';
   detMethod: 'cofactores' | 'sarrus' | 'volumen';
   matrixA: string[][];
   matrixB: string[][];
@@ -231,7 +231,7 @@ export function validateExercise(route: RouteId, input: unknown): boolean {
     return (
       tab(input.tab, ['operaciones', 'reduccion', 'determinantes', 'hill']) &&
       tab(input.binaryOp, ['suma', 'resta', 'producto', 'escalar', 'transpuesta']) &&
-      tab(input.singleOp, ['gauss', 'elementales', 'inversa']) &&
+      tab(input.singleOp, ['escalonada', 'gauss', 'inversa-identidad', 'inversa', 'elementales']) &&
       tab(input.detMethod, ['cofactores', 'sarrus', 'volumen']) &&
       grid(input.matrixA, 2, 4) &&
       grid(input.matrixB, 2, 4) &&

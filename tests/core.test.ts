@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { Rational, q } from '../src/core/rational';
-import { determinant, gaussJordan, inverse, multiply, parseGrid } from '../src/core/matrix';
+import {
+  determinant,
+  equals,
+  gaussJordan,
+  identity,
+  inverse,
+  inverseByIdentitySteps,
+  multiply,
+  parseGrid,
+  rowEchelon,
+} from '../src/core/matrix';
 import {
   addMatrices,
   binaryOperationSteps,
@@ -82,6 +92,53 @@ describe('Unidad 1: Matrices y determinantes', () => {
     ]);
     expect(sarrusSteps(a!).value.equals(determinant(a!))).toBe(true);
     expect(inverse(a!)).not.toBeNull();
+  });
+
+  it('calcula la forma escalonada (REF) sin eliminar arriba de los pivotes', () => {
+    const { matrix: a } = parseGrid([
+      ['2', '4', '2'],
+      ['1', '3', '2'],
+      ['3', '7', '5'],
+    ]);
+    const res = rowEchelon(a!);
+    expect(res.pivots).toEqual([0, 1, 2]);
+    // Debajo de la diagonal todos son cero y la diagonal tiene pivotes 1.
+    expect(res.ref[0][0].isOne()).toBe(true);
+    expect(res.ref[1][0].isZero()).toBe(true);
+    expect(res.ref[2][0].isZero()).toBe(true);
+    expect(res.ref[1][1].isOne()).toBe(true);
+    expect(res.ref[2][1].isZero()).toBe(true);
+    expect(res.ref[2][2].isOne()).toBe(true);
+    // Arriba del pivote (1, 1) se conserva el valor distinto de cero.
+    expect(res.ref[0][1].toString()).toBe('2');
+  });
+
+  it('calcula la inversa paso a paso por identidad [A | I] y detecta matrices singulares', () => {
+    const { matrix: a } = parseGrid([
+      ['2', '1', '0'],
+      ['0', '3', '1'],
+      ['1', '0', '2'],
+    ]);
+    const res = inverseByIdentitySteps(a!);
+    expect(res.inverse).not.toBeNull();
+    expect(equals(res.inverse!, inverse(a!)!)).toBe(true);
+    expect(equals(multiply(a!, res.inverse!), identity(3))).toBe(true);
+    expect(res.steps[0].math?.[0]).toContain('[A \\mid I_{3}]');
+    expect(res.steps[res.steps.length - 1]?.tone).toBe('result');
+
+    const { matrix: singular } = parseGrid([
+      ['1', '2'],
+      ['2', '4'],
+    ]);
+    const resSing = inverseByIdentitySteps(singular!);
+    expect(resSing.inverse).toBeNull();
+    expect(resSing.steps[resSing.steps.length - 1]?.tone).toBe('warning');
+    expect(
+      validateExercise('matrices', { ...DEFAULTS.matrices, singleOp: 'inversa-identidad' }),
+    ).toBe(true);
+    expect(validateExercise('matrices', { ...DEFAULTS.matrices, singleOp: 'escalonada' })).toBe(
+      true,
+    );
   });
 
   it('cifra y descifra correctamente con el cifrado de Hill mod 26', () => {

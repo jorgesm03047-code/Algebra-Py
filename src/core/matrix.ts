@@ -160,6 +160,107 @@ export interface GaussJordanResult {
   pivots: number[];
 }
 
+export interface RowEchelonResult {
+  steps: GaussJordanStep[];
+  ref: Matrix;
+  /** Índices (desde 0) de las columnas pivote. */
+  pivots: number[];
+}
+
+/**
+ * Reduce una matriz a su forma escalonada por filas (REF) mediante eliminación gaussiana.
+ * Solo elimina las entradas debajo de cada pivote y normaliza cada pivote líder a 1.
+ */
+export function rowEchelon(input: Matrix, augment = 0): RowEchelonResult {
+  const a = clone(input);
+  const m = rows(a);
+  const n = cols(a);
+  const pivotCols = n - augment;
+  const pivots: number[] = [];
+  const steps: GaussJordanStep[] = [
+    {
+      title: 'Matriz inicial',
+      detail: 'Buscamos pivotes de arriba hacia abajo haciendo ceros solo debajo de cada pivote.',
+      math: [ratLatex(input, { augment })],
+      matrix: clone(a),
+    },
+  ];
+
+  const latex = (opts: LatexOptions) => ratLatex(a, { augment, ...opts });
+
+  let r = 0;
+  for (let c = 0; c < pivotCols && r < m; c++) {
+    let p = -1;
+    for (let i = r; i < m; i++) {
+      if (!a[i][c].isZero()) {
+        p = i;
+        break;
+      }
+    }
+    if (p === -1) continue;
+
+    if (p !== r) {
+      [a[r], a[p]] = [a[p], a[r]];
+      steps.push({
+        title: `Intercambiamos la fila ${r + 1} con la fila ${p + 1}`,
+        detail: 'Colocamos una entrada distinta de cero en la posición del pivote.',
+        math: [`R_{${r + 1}} \\leftrightarrow R_{${p + 1}}`, latex({ pivot: [r, c] })],
+        matrix: clone(a),
+        pivot: [r, c],
+        row: r,
+      });
+    }
+
+    const pv = a[r][c];
+    if (!pv.isOne()) {
+      const k = pv.inv();
+      a[r] = a[r].map((v) => v.mul(k));
+      steps.push({
+        title: `Convertimos el pivote de la fila ${r + 1} en 1`,
+        detail: `Multiplicamos toda la fila ${r + 1} por ${k.toString()} para obtener un pivote líder igual a 1.`,
+        math: [
+          `R_{${r + 1}} \\leftarrow ${k.toLatexParen()} \\cdot R_{${r + 1}}`,
+          latex({ pivot: [r, c], highlightRow: r }),
+        ],
+        matrix: clone(a),
+        pivot: [r, c],
+        row: r,
+      });
+    }
+
+    for (let i = r + 1; i < m; i++) {
+      if (a[i][c].isZero()) continue;
+      const factor = a[i][c].neg();
+      a[i] = a[i].map((v, j) => v.add(factor.mul(a[r][j])));
+      steps.push({
+        title: `Hacemos cero debajo del pivote en la fila ${i + 1}, columna ${c + 1}`,
+        detail: `Sumamos a la fila ${i + 1} la fila ${r + 1} multiplicada por ${factor.toString()}.`,
+        math: [
+          `R_{${i + 1}} \\leftarrow R_{${i + 1}} + ${factor.toLatexParen()} \\cdot R_{${r + 1}}`,
+          latex({ pivot: [r, c], highlightRow: i }),
+        ],
+        matrix: clone(a),
+        pivot: [r, c],
+        row: i,
+      });
+    }
+
+    pivots.push(c);
+    r++;
+  }
+
+  steps.push({
+    title: 'Forma escalonada por filas (REF)',
+    detail:
+      'Cada pivote queda a la derecha del anterior, todas las entradas debajo de cada pivote son cero y las filas nulas quedan al final.',
+    math: [`\\operatorname{REF}(A) = ${ratLatex(a, { augment })}`],
+    matrix: clone(a),
+    tone: 'result',
+  });
+
+  return { steps, ref: a, pivots };
+}
+
 /**
  * Reduce una matriz a su forma escalonada reducida (RREF) registrando cada operación.
  *
@@ -426,6 +527,52 @@ export function inverseSteps(m: Matrix): { steps: Step[]; inverse: Matrix | null
       tone: 'result',
     },
   ];
+  return { steps, inverse: inv };
+}
+
+/**
+ * Calcula la matriz inversa paso a paso mediante la matriz aumentada [A | I]
+ * y operaciones elementales de Gauss-Jordan hasta obtener [I | A⁻¹].
+ */
+export function inverseByIdentitySteps(m: Matrix): { steps: Step[]; inverse: Matrix | null } {
+  const n = rows(m);
+  const id = identity(n);
+  const aug = hconcat(m, id);
+  const gj = gaussJordan(aug, n);
+
+  const steps: Step[] = [
+    {
+      title: 'Formamos la matriz aumentada [A | I]',
+      detail: `Colocamos la matriz identidad de ${n}×${n} a la derecha de A para aplicar cada operación elemental a toda la fila.`,
+      math: [`[A \\mid I_{${n}}] = ${ratLatex(aug, { augment: n })}`],
+    },
+    ...gj.steps.slice(1),
+  ];
+
+  if (gj.pivots.length < n) {
+    steps.push({
+      title: 'El bloque izquierdo no llega a la matriz identidad',
+      detail:
+        'Apareció una fila de ceros en el bloque izquierdo; por lo tanto det(A) = 0 y la matriz no es invertible.',
+      math: [ratLatex(gj.rref, { augment: n })],
+      tone: 'warning',
+    });
+    return { steps, inverse: null };
+  }
+
+  const inv = gj.rref.map((row) => row.slice(n));
+  steps.push({
+    title: 'Leemos la inversa en el bloque derecho',
+    detail:
+      'Como el bloque izquierdo se transformó en la identidad, el bloque derecho es la matriz inversa y cumple A · A⁻¹ = I.',
+    math: [
+      `[I_{${n}} \\mid A^{-1}] = ${ratLatex(gj.rref, { augment: n })}`,
+      `A^{-1} = ${ratLatex(inv)}`,
+      `A \\cdot A^{-1} = ${ratLatex(m)} ${ratLatex(inv)} = ${ratLatex(id)}`,
+    ],
+    tone: 'result',
+  });
+
   return { steps, inverse: inv };
 }
 

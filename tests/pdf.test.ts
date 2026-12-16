@@ -44,7 +44,7 @@ describe('Documento de ejercicios en AlgebraPy', () => {
     });
     const before = wb.querySelectorAll('.step-body').length;
     const { report } = createReport(wb);
-    expect(report.textContent).toContain('Reducción por filas');
+    expect(report.textContent).toContain('Matriz escalonada reducida (Gauss-Jordan)');
     expect(report.querySelector('td')?.textContent).toBe('1/2');
     const expectedSteps = JSON.parse(
       wb.querySelector('.procedure')!.getAttribute('data-pdf-steps')!,

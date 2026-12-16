@@ -3,10 +3,12 @@ import {
   determinant,
   determinantSteps,
   gaussJordan,
+  inverseByIdentitySteps,
   inverseSteps,
   parseGrid,
   ratLatex,
   RationalRing,
+  rowEchelon,
   type Matrix,
 } from '../core/matrix';
 import {
@@ -340,6 +342,15 @@ export function MatricesModule(props: ModuleProps) {
 
   const singleData = useMemo(() => {
     if (!a) return null;
+    if (s.singleOp === 'escalonada') {
+      const ref = rowEchelon(a);
+      return {
+        steps: ref.steps,
+        math: `\\operatorname{REF}(A) = ${ratLatex(ref.ref)}`,
+        footnote: `Forma escalonada · ${ref.pivots.length} pivotes · Matriz de ${a.length} × ${a[0].length}`,
+        singular: false,
+      };
+    }
     if (s.singleOp === 'elementales') {
       const res = elementaryMatrixSteps(a);
       return {
@@ -347,6 +358,18 @@ export function MatricesModule(props: ModuleProps) {
         math: `\\operatorname{RREF}(A) = ${ratLatex(res.rref)}`,
         footnote: `${res.elementaries.length} matrices elementales aplicadas`,
         singular: false,
+      };
+    }
+    if (s.singleOp === 'inversa-identidad') {
+      if (a.length !== a[0].length) return { needSquare: true as const };
+      const inv = inverseByIdentitySteps(a);
+      return {
+        steps: inv.steps,
+        math: inv.inverse ? `A^{-1} = ${ratLatex(inv.inverse)}` : undefined,
+        footnote: inv.inverse
+          ? `Inversa obtenida por [A | I] → [I | A⁻¹] (${a.length} × ${a.length})`
+          : 'Apareció una fila de ceros en el bloque izquierdo (det(A) = 0)',
+        singular: !inv.inverse,
       };
     }
     if (s.singleOp === 'inversa') {
@@ -489,9 +512,11 @@ export function MatricesModule(props: ModuleProps) {
                   value={s.singleOp}
                   onChange={(e) => update({ singleOp: e.target.value as typeof s.singleOp })}
                 >
-                  <option value="gauss">Reducción por filas (Gauss-Jordan)</option>
-                  <option value="elementales">Matrices elementales paso a paso</option>
+                  <option value="escalonada">Matriz escalonada (eliminación gaussiana)</option>
+                  <option value="gauss">Matriz escalonada reducida (Gauss-Jordan)</option>
+                  <option value="inversa-identidad">Matriz inversa por identidad [A | I]</option>
                   <option value="inversa">Matriz inversa por la adjunta</option>
+                  <option value="elementales">Matrices elementales paso a paso</option>
                 </select>
               </label>
               <MatrixGrid
@@ -512,8 +537,8 @@ export function MatricesModule(props: ModuleProps) {
                 ]}
               />
               <Note>
-                Las matrices elementales muestran la matriz E asociada a cada operación elemental
-                por fila.
+                Elige entre forma escalonada (REF), escalonada reducida (RREF), inversa mediante la
+                matriz aumentada [A | I], inversa por la adjunta o matrices elementales.
               </Note>
             </>
           )}
@@ -716,46 +741,75 @@ export function MatricesModule(props: ModuleProps) {
                   </Result>
                   <StudyGuide
                     title={
-                      s.singleOp === 'inversa'
-                        ? 'Hallar la matriz inversa'
-                        : s.singleOp === 'elementales'
-                          ? 'Construir matrices elementales'
-                          : 'Reducir una matriz por Gauss-Jordan'
+                      s.singleOp === 'escalonada'
+                        ? 'Llevar una matriz a su forma escalonada (REF)'
+                        : s.singleOp === 'inversa-identidad'
+                          ? 'Hallar la matriz inversa por identidad [A | I]'
+                          : s.singleOp === 'inversa'
+                            ? 'Hallar la matriz inversa por la adjunta'
+                            : s.singleOp === 'elementales'
+                              ? 'Construir matrices elementales'
+                              : 'Reducir una matriz por Gauss-Jordan (RREF)'
                     }
                     summary={
-                      s.singleOp === 'inversa'
-                        ? 'Una matriz cuadrada es invertible si y solo si su determinante es distinto de cero.'
-                        : s.singleOp === 'elementales'
-                          ? 'Cada operación elemental por fila equivale a aplicar la misma operación a la matriz identidad I y multiplicar por la izquierda.'
-                          : 'Reducimos columna por columna usando operaciones elementales hasta dejar pivotes iguales a 1 y ceros arriba y abajo.'
+                      s.singleOp === 'escalonada'
+                        ? 'En la forma escalonada por filas (eliminación gaussiana) solo se hacen ceros debajo de cada pivote, avanzando de izquierda a derecha y de arriba hacia abajo.'
+                        : s.singleOp === 'inversa-identidad'
+                          ? 'Al colocar la matriz identidad junto a A y aplicar Gauss-Jordan sobre toda la matriz aumentada [A | I], las mismas operaciones que transforman A en I transforman I en A⁻¹.'
+                          : s.singleOp === 'inversa'
+                            ? 'Una matriz cuadrada es invertible si y solo si su determinante es distinto de cero.'
+                            : s.singleOp === 'elementales'
+                              ? 'Cada operación elemental por fila equivale a aplicar la misma operación a la matriz identidad I y multiplicar por la izquierda.'
+                              : 'Reducimos columna por columna usando operaciones elementales hasta dejar pivotes iguales a 1 y ceros arriba y abajo.'
                     }
                     formula={
-                      s.singleOp === 'inversa'
-                        ? 'A^{-1} = \\frac{1}{\\det(A)}\\operatorname{Adj}(A)'
-                        : s.singleOp === 'elementales'
-                          ? 'E_{k}\\cdots E_{2}E_{1}A = \\operatorname{RREF}(A)'
-                          : 'R_{i} \\leftrightarrow R_{j},\\quad R_{i} \\leftarrow cR_{i},\\quad R_{i} \\leftarrow R_{i} + cR_{j}'
+                      s.singleOp === 'escalonada'
+                        ? 'A \\xrightarrow{\\text{Gauss}} \\operatorname{REF}(A)'
+                        : s.singleOp === 'inversa-identidad'
+                          ? '[A \\mid I_{n}] \\xrightarrow{\\text{Gauss-Jordan}} [I_{n} \\mid A^{-1}]'
+                          : s.singleOp === 'inversa'
+                            ? 'A^{-1} = \\frac{1}{\\det(A)}\\operatorname{Adj}(A)'
+                            : s.singleOp === 'elementales'
+                              ? 'E_{k}\\cdots E_{2}E_{1}A = \\operatorname{RREF}(A)'
+                              : 'R_{i} \\leftrightarrow R_{j},\\quad R_{i} \\leftarrow cR_{i},\\quad R_{i} \\leftarrow R_{i} + cR_{j}'
                     }
                     steps={
-                      s.singleOp === 'inversa'
+                      s.singleOp === 'escalonada'
                         ? [
-                            'Calcula det(A). Si es 0, detente: la matriz no tiene inversa.',
-                            'Calcula la matriz de cofactores C con signos alternados (−1)^(i+j).',
-                            'Transpone C para obtener la adjunta Adj(A) = Cᵀ y divide cada entrada entre det(A).',
+                            'Busca la primera columna con una entrada distinta de cero desde la fila actual y llévala a la posición del pivote (intercambiando filas si hace falta).',
+                            'Divide la fila del pivote entre su valor para que el pivote líder sea 1.',
+                            'Resta múltiplos de la fila pivote a las filas inferiores para hacer cero todas las entradas debajo del pivote (sin tocar las filas superiores).',
+                            'Repite con la submatriz que queda abajo y a la derecha hasta terminar.',
                           ]
-                        : s.singleOp === 'elementales'
+                        : s.singleOp === 'inversa-identidad'
                           ? [
-                              'Aplica una operación elemental por fila a A.',
-                              'Aplica exactamente esa misma operación a la matriz identidad I del mismo tamaño para obtener E.',
-                              'Verifica que multiplicar E por la matriz anterior produce el nuevo paso.',
+                              'Construye la matriz aumentada [A | I] colocando la identidad del mismo tamaño a la derecha de A.',
+                              'Aplica operaciones elementales por fila sobre las 2n columnas hasta convertir el bloque izquierdo en I.',
+                              'Si aparece una fila nula a la izquierda, A no tiene inversa; si llegas a [I | B], entonces A⁻¹ = B.',
                             ]
-                          : [
-                              'Elige la primera columna no nula y lleva una entrada distinta de cero a la fila pivote.',
-                              'Divide toda la fila pivote entre su valor para convertir el pivote en 1.',
-                              'Usa múltiplos de la fila pivote para hacer cero todas las demás entradas de esa columna.',
-                            ]
+                          : s.singleOp === 'inversa'
+                            ? [
+                                'Calcula det(A). Si es 0, detente: la matriz no tiene inversa.',
+                                'Calcula la matriz de cofactores C con signos alternados (−1)^(i+j).',
+                                'Transpone C para obtener la adjunta Adj(A) = Cᵀ y divide cada entrada entre det(A).',
+                              ]
+                            : s.singleOp === 'elementales'
+                              ? [
+                                  'Aplica una operación elemental por fila a A.',
+                                  'Aplica exactamente esa misma operación a la matriz identidad I del mismo tamaño para obtener E.',
+                                  'Verifica que multiplicar E por la matriz anterior produce el nuevo paso.',
+                                ]
+                              : [
+                                  'Elige la primera columna no nula y lleva una entrada distinta de cero a la fila pivote.',
+                                  'Divide toda la fila pivote entre su valor para convertir el pivote en 1.',
+                                  'Usa múltiplos de la fila pivote para hacer cero todas las demás entradas de esa columna.',
+                                ]
                     }
-                    tip="Error común: aplicar una operación elemental solo al pivote y olvidar aplicarla al resto de la fila."
+                    tip={
+                      s.singleOp === 'inversa-identidad'
+                        ? 'Error común: aplicar la operación elemental solo al bloque izquierdo A y olvidar aplicarla también al bloque derecho I.'
+                        : 'Error común: aplicar una operación elemental solo al pivote y olvidar aplicarla al resto de la fila.'
+                    }
                   />
                   <StepAccordion steps={singleData.steps} />
                 </>
