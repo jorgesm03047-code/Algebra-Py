@@ -15,6 +15,7 @@ import { Rational } from '../core/rational';
 import { DEFAULTS, useExercise, type ModuleProps } from '../core/exercise';
 import { StepAccordion } from '../components/math/StepAccordion';
 import { Latex } from '../components/math/Latex';
+import { buildPolyCommands, GeoGebraOnDemand } from '../components/visuals/GeoGebraCanvas';
 import {
   EmptyResult,
   ModuleHeading,
@@ -893,6 +894,19 @@ export function PolinomiosModule(props: ModuleProps) {
                     ])}
                     highlightX={evalX?.toNumber()}
                   />
+                  <GeoGebraOnDemand
+                    mode="2d"
+                    commands={buildPolyCommands(
+                      interpData.poly,
+                      s.points.map(([x, y]) => [
+                        Rational.parse(x)!.toNumber(),
+                        Rational.parse(y)!.toNumber(),
+                      ]),
+                      evalX?.toNumber(),
+                    )}
+                    label="Explorar polinomio interpolador en GeoGebra"
+                    caption="Carga bajo demanda · Haz zoom libre sobre los puntos y la curva."
+                  />
                   <Result
                     label="Polinomio interpolador exacto"
                     math={`P(x) = ${interpData.poly.toLatex('x')}`}
@@ -927,6 +941,12 @@ export function PolinomiosModule(props: ModuleProps) {
                     .slice(0, 3)
                     .filter((r): r is typeof r & { nextX: number } => r.nextX !== null)
                     .map((r) => ({ x: r.x, fx: r.fx, nextX: r.nextX, iter: r.iter }))}
+                />
+                <GeoGebraOnDemand
+                  mode="2d"
+                  commands={buildPolyCommands(polyP, [], newtonData.finalX)}
+                  label="Explorar P(x) y raíz aproximada en GeoGebra"
+                  caption="Carga bajo demanda · Inspecciona el cruce con el eje x con zoom libre."
                 />
                 <Result
                   label="Aproximación por Newton-Raphson"

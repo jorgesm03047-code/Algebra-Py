@@ -2234,3 +2234,56 @@ body {
   opacity: 0.45;
   cursor: default;
 }
+
+/* Contenedor de GeoGebra cargado bajo demanda con estilo Apple HIG. */
+.ggb-shell {
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  overflow: hidden;
+}
+.ggb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: var(--surface-alt);
+}
+.ggb-bar-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ggb-bar-copy strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+.ggb-bar-copy span {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.ggb-canvas-wrap {
+  position: relative;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+  min-height: 380px;
+}
+.ggb-mount {
+  width: 100%;
+  overflow: hidden;
+}
+.ggb-status {
+  padding: 20px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.ggb-error {
+  color: var(--danger);
+  background: var(--danger-bg);
+}

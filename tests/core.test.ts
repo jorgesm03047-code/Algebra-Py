@@ -43,6 +43,12 @@ import {
 } from '../src/core/polynomials-extra';
 import { buildHash, parseHash } from '../src/core/share';
 import { DEFAULTS, validateExercise } from '../src/core/exercise';
+import {
+  buildPolyCommands,
+  buildSystemCommands,
+  buildVectorCommands2D,
+  buildVectorCommands3D,
+} from '../src/components/visuals/GeoGebraCanvas';
 
 describe('Unidad 1: Matrices y determinantes', () => {
   it('calcula operaciones matriciales y clasifica tipos', () => {
@@ -176,6 +182,27 @@ describe('Unidad 2: Sistemas de ecuaciones lineales', () => {
     const res = rankPages(DEFAULTS.sistemas.pageRank.links, 4);
     const total = res.scores.reduce((acc, s) => acc.add(s), Rational.ZERO);
     expect(total.equals(Rational.ONE)).toBe(true);
+  });
+
+  it('genera comandos de GeoGebra válidos para vectores 2D/3D, sistemas y polinomios', () => {
+    const v2 = buildVectorCommands2D([3, 1], [1, 2]);
+    expect(v2.some((c) => c.expr.includes('Polygon'))).toBe(true);
+    const v3 = buildVectorCommands3D([2, 0, 1], [1, 3, 0], [0, 1, 2]);
+    expect(v3.some((c) => c.expr.includes('Prism'))).toBe(true);
+
+    const { matrix: aug } = parseGrid([
+      ['2', '1', '-1', '8'],
+      ['-3', '-1', '2', '-11'],
+      ['-2', '1', '2', '-3'],
+    ]);
+    const sys = buildSystemCommands(aug!, [q(2), q(3), q(-1)]);
+    expect(sys?.mode).toBe('3d');
+    expect(sys?.commands.some((c) => c.expr.includes('S = (2, 3, -1)'))).toBe(true);
+
+    const p = new Poly([q(12), q(-4), q(-3), q(1)]);
+    const polyCmds = buildPolyCommands(p, [[0, 12]], 2);
+    expect(polyCmds[0].expr).toContain('P(x) =');
+    expect(polyCmds.some((c) => c.objectName === 'R')).toBe(true);
   });
 });
 

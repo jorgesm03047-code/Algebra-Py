@@ -23,6 +23,11 @@ import { DEFAULTS, useExercise, type ModuleProps } from '../core/exercise';
 import { MatrixGrid } from '../components/math/MatrixGrid';
 import { StepAccordion } from '../components/math/StepAccordion';
 import {
+  buildVectorCommands2D,
+  buildVectorCommands3D,
+  GeoGebraOnDemand,
+} from '../components/visuals/GeoGebraCanvas';
+import {
   EmptyResult,
   ModuleHeading,
   Note,
@@ -834,31 +839,66 @@ export function MatricesModule(props: ModuleProps) {
                     <DeterminantArrows matrix={detMat} />
                   )}
                   {s.detMethod === 'volumen' && detMat.length === 2 && (
-                    <Area2D
-                      v1={[detMat[0][0].toNumber(), detMat[1][0].toNumber()]}
-                      v2={[detMat[0][1].toNumber(), detMat[1][1].toNumber()]}
-                    />
+                    <>
+                      <Area2D
+                        v1={[detMat[0][0].toNumber(), detMat[1][0].toNumber()]}
+                        v2={[detMat[0][1].toNumber(), detMat[1][1].toNumber()]}
+                      />
+                      <GeoGebraOnDemand
+                        mode="2d"
+                        commands={buildVectorCommands2D(
+                          [detMat[0][0].toNumber(), detMat[1][0].toNumber()],
+                          [detMat[0][1].toNumber(), detMat[1][1].toNumber()],
+                        )}
+                        label="Explorar vectores y paralelogramo en GeoGebra 2D"
+                        caption="Carga bajo demanda · Ejes graduados y zoom interactivo."
+                      />
+                    </>
                   )}
                   {s.detMethod === 'volumen' && detMat.length === 3 && (
-                    <Suspense fallback={<div className="loading">Cargando escena 3D…</div>}>
-                      <Parallelepiped3D
-                        v1={[
-                          detMat[0][0].toNumber(),
-                          detMat[1][0].toNumber(),
-                          detMat[2][0].toNumber(),
-                        ]}
-                        v2={[
-                          detMat[0][1].toNumber(),
-                          detMat[1][1].toNumber(),
-                          detMat[2][1].toNumber(),
-                        ]}
-                        v3={[
-                          detMat[0][2].toNumber(),
-                          detMat[1][2].toNumber(),
-                          detMat[2][2].toNumber(),
-                        ]}
+                    <>
+                      <Suspense fallback={<div className="loading">Cargando escena 3D…</div>}>
+                        <Parallelepiped3D
+                          v1={[
+                            detMat[0][0].toNumber(),
+                            detMat[1][0].toNumber(),
+                            detMat[2][0].toNumber(),
+                          ]}
+                          v2={[
+                            detMat[0][1].toNumber(),
+                            detMat[1][1].toNumber(),
+                            detMat[2][1].toNumber(),
+                          ]}
+                          v3={[
+                            detMat[0][2].toNumber(),
+                            detMat[1][2].toNumber(),
+                            detMat[2][2].toNumber(),
+                          ]}
+                        />
+                      </Suspense>
+                      <GeoGebraOnDemand
+                        mode="3d"
+                        commands={buildVectorCommands3D(
+                          [
+                            detMat[0][0].toNumber(),
+                            detMat[1][0].toNumber(),
+                            detMat[2][0].toNumber(),
+                          ],
+                          [
+                            detMat[0][1].toNumber(),
+                            detMat[1][1].toNumber(),
+                            detMat[2][1].toNumber(),
+                          ],
+                          [
+                            detMat[0][2].toNumber(),
+                            detMat[1][2].toNumber(),
+                            detMat[2][2].toNumber(),
+                          ],
+                        )}
+                        label="Explorar vectores y paralelepípedo en GeoGebra 3D"
+                        caption="Carga bajo demanda · Gira y mide el sólido con ejes graduados."
                       />
-                    </Suspense>
+                    </>
                   )}
                   <Result
                     label={

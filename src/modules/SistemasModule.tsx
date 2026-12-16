@@ -14,6 +14,7 @@ import {
   Tabs,
   Workbench,
 } from '../components/ui/Workspace';
+import { buildSystemCommands, GeoGebraOnDemand } from '../components/visuals/GeoGebraCanvas';
 import { PageRankModule } from './PageRankModule';
 
 export function SistemasModule(props: ModuleProps) {
@@ -26,12 +27,19 @@ export function SistemasModule(props: ModuleProps) {
     const system = solveSystem(selMat);
     const coefA = selMat.map((row) => row.slice(0, -1));
     const vecB = selMat.map((row) => [row[row.length - 1]]);
-    return { system, coefA, vecB };
+    const uniqueSol =
+      system.kind === 'unica'
+        ? system.reduction.rref.slice(0, system.unknowns).map((row) => row[system.unknowns])
+        : undefined;
+    const ggb = buildSystemCommands(selMat, uniqueSol);
+    return { system, coefA, vecB, ggb };
   }, [selMat]);
 
   const cramerData = useMemo(() => {
     if (!cramerMat) return null;
-    return solveCramer(cramerMat);
+    const res = solveCramer(cramerMat);
+    const ggb = res.valid ? buildSystemCommands(cramerMat, res.values) : null;
+    return { ...res, ggb };
   }, [cramerMat]);
 
   return (
@@ -190,6 +198,18 @@ export function SistemasModule(props: ModuleProps) {
                       </Note>
                     )}
                   </Result>
+                  {gaussData.ggb && (
+                    <GeoGebraOnDemand
+                      mode={gaussData.ggb.mode}
+                      commands={gaussData.ggb.commands}
+                      label={
+                        gaussData.ggb.mode === '2d'
+                          ? 'Visualizar rectas del sistema en GeoGebra'
+                          : 'Visualizar planos del sistema en GeoGebra 3D'
+                      }
+                      caption="Carga bajo demanda · Observa la intersección geométrica del sistema."
+                    />
+                  )}
                   <StudyGuide
                     title="Resolver un sistema con Gauss-Jordan"
                     summary="Transformamos la matriz aumentada [A | b] mediante operaciones elementales por fila hasta leer directamente cada incógnita."
@@ -223,6 +243,18 @@ export function SistemasModule(props: ModuleProps) {
                     </div>
                     <Latex math={cramerData.solutionLatex} block />
                   </Result>
+                  {cramerData.ggb && (
+                    <GeoGebraOnDemand
+                      mode={cramerData.ggb.mode}
+                      commands={cramerData.ggb.commands}
+                      label={
+                        cramerData.ggb.mode === '2d'
+                          ? 'Visualizar rectas del sistema en GeoGebra'
+                          : 'Visualizar planos del sistema en GeoGebra 3D'
+                      }
+                      caption="Carga bajo demanda · Punto rojo S marca la solución única."
+                    />
+                  )}
                   <StudyGuide
                     title="Resolver un sistema con la regla de Cramer"
                     summary="Cramer obtiene cada incógnita como el cociente entre dos determinantes: el de la matriz modificada y el determinante del sistema."
