@@ -44,7 +44,7 @@ function RuffiniTable({ result, c }: { result: RuffiniResult; c: Rational }) {
   return (
     <svg
       className="rank-graph"
-      viewBox={`0 0 ${width} 226`}
+      viewBox={`0 0 ${width} 242`}
       role="img"
       aria-label={`Cuadro de división sintética de Ruffini para c = ${c.toString()}.`}
     >
@@ -237,11 +237,11 @@ function RuffiniTable({ result, c }: { result: RuffiniResult; c: Rational }) {
         );
       })}
 
-      {/* Leyenda inferior */}
-      <text x={leftW} y="212" fontSize="11" fontWeight="600" fill="#145779">
+      {/* Leyenda inferior en dos filas para evitar colisiones en cualquier grado */}
+      <text x={width / 2} y="208" textAnchor="middle" fontSize="11" fontWeight="600" fill="#145779">
         ↓ Baja el primero · Cociente Q(x)
       </text>
-      <text x={width - 18} y="212" textAnchor="end" fontSize="11" fontWeight="600" fill="#8b5100">
+      <text x={width / 2} y="226" textAnchor="middle" fontSize="11" fontWeight="600" fill="#8b5100">
         ↗ Multiplica por c · Residuo R
       </text>
     </svg>
