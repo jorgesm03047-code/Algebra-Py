@@ -2,14 +2,11 @@ import { useState, type MouseEvent } from 'react';
 import { buildHash, type RouteId } from '../core/share';
 import { TOPICS } from '../core/topics';
 
-const PRESETS = [3, 5, 6, 8] as const;
-
 export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => void }) {
   const [n, setN] = useState(5);
   const cx = 210;
   const cy = 152;
-  const r = 98;
-  const stepDeg = (360 / n).toFixed(n === 7 || n === 11 ? 1 : 0);
+  const r = 96;
   const vertices = Array.from({ length: n }, (_, k) => {
     const angle = (2 * Math.PI * k) / n;
     return [cx + r * Math.cos(angle), cy - r * Math.sin(angle)] as const;
@@ -25,11 +22,10 @@ export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => v
   return (
     <div className="home">
       <section className="home-intro" aria-labelledby="home-title">
-        <p className="home-eyebrow">FCCA 002 · Álgebra Superior Aplicada</p>
         <h1 id="home-title">Aprende álgebra superior paso a paso.</h1>
         <p>
-          Resuelve ejercicios con fracciones exactas, entiende cómo plantear cada procedimiento en
-          tu libreta y visualiza conceptos en 2D y 3D.
+          Resuelve ejercicios con fracciones exactas, entiende cómo plantear cada procedimiento y
+          visualiza conceptos en 2D y 3D.
         </p>
         <div className="home-actions">
           <a
@@ -49,21 +45,15 @@ export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => v
               topics?.scrollIntoView({ block: 'start' });
             }}
           >
-            Explorar unidades
+            Explorar temas
           </a>
         </div>
       </section>
 
       <section className="home-experiment" aria-labelledby="experiment-title">
         <div className="experiment-header">
-          <div>
-            <h2 id="experiment-title">Raíces n-ésimas de la unidad</h2>
-            <p>Las soluciones de zⁿ = 1 forman un polígono regular en el plano complejo.</p>
-          </div>
-          <div className="experiment-readout" aria-live="polite">
-            <span>n = {n}</span>
-            <span>Δθ = {stepDeg}°</span>
-          </div>
+          <h2 id="experiment-title">Raíces n-ésimas de la unidad</h2>
+          <p>Soluciones de zⁿ = 1 en el plano complejo.</p>
         </div>
         <div className="experiment-canvas">
           <svg
@@ -110,21 +100,9 @@ export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => v
           </svg>
         </div>
         <div className="experiment-footer">
-          <div className="segmented-control" role="group" aria-label="Polígonos frecuentes">
-            {PRESETS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={n === value}
-                className={n === value ? 'is-selected' : ''}
-                onClick={() => setN(value)}
-              >
-                n = {value}
-              </button>
-            ))}
-          </div>
           <label className="experiment-slider" htmlFor="home-roots-n">
-            <span>Ajustar índice</span>
+            <span>Índice</span>
+            <output aria-hidden="true">n = {n}</output>
             <input
               id="home-roots-n"
               type="range"
@@ -140,18 +118,16 @@ export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => v
 
       <section id="temas" className="home-topics" tabIndex={-1} aria-labelledby="topics-title">
         <div className="home-section-head">
-          <h2 id="topics-title">Unidades del curso</h2>
-          <p>Elige un tema para abrir el cuaderno con guía metodológica y pasos exactos.</p>
+          <h2 id="topics-title">Temas</h2>
         </div>
         <ul className="grouped-list">
-          {TOPICS.map((topic, index) => (
+          {TOPICS.map((topic) => (
             <li key={topic.id}>
               <a href={buildHash(topic.id)} onClick={(event) => navigate(event, topic.id)}>
                 <span className="topic-badge" aria-hidden="true">
                   {topic.mark}
                 </span>
                 <div className="topic-copy">
-                  <span className="topic-unit">Unidad {index + 1}</span>
                   <h3>{topic.title}</h3>
                   <p>{topic.action}</p>
                 </div>
@@ -162,40 +138,12 @@ export function InicioModule({ onNavigate }: { onNavigate: (route: RouteId) => v
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="home-tools" aria-labelledby="tools-title">
-        <div className="home-section-head">
-          <h2 id="tools-title">Accesos rápidos</h2>
-        </div>
-        <div className="home-tools-grid">
-          <a
-            className="tool-card"
-            href="#/matrices"
-            onClick={(event) => navigate(event, 'matrices')}
-          >
-            <div>
-              <h3>Matrices y Cifrado de Hill</h3>
-              <p>Regla de Sarrus con flechas, volumen 3D y cifrado módulo 26.</p>
-            </div>
-            <span className="topic-chevron" aria-hidden="true">
-              ›
-            </span>
+        <p className="home-library-link">
+          ¿Prefieres repasar con video?{' '}
+          <a href="#/referencias" onClick={(event) => navigate(event, 'referencias')}>
+            Abrir la Biblioteca →
           </a>
-          <a
-            className="tool-card"
-            href="#/referencias"
-            onClick={(event) => navigate(event, 'referencias')}
-          >
-            <div>
-              <h3>Biblioteca del curso</h3>
-              <p>Videos seleccionados por unidad para repasar teoría antes de practicar.</p>
-            </div>
-            <span className="topic-chevron" aria-hidden="true">
-              ›
-            </span>
-          </a>
-        </div>
+        </p>
       </section>
     </div>
   );
