@@ -4,7 +4,8 @@ import { buildHash, type RouteId } from '../core/share';
 const RESOURCES = [
   {
     id: 'matrices',
-    title: 'Unidad 1 · Matrices y determinantes',
+    short: 'Matrices',
+    title: 'Matrices y determinantes',
     mark: '▦',
     description: 'Operaciones, elementales, inversa, determinantes y cifrado de Hill',
     videos: [
@@ -33,7 +34,8 @@ const RESOURCES = [
   },
   {
     id: 'sistemas',
-    title: 'Unidad 2 · Sistemas lineales',
+    short: 'Sistemas',
+    title: 'Sistemas lineales',
     mark: '≡',
     description: 'Gauss-Jordan, regla de Cramer, circuitos y PageRank',
     videos: [
@@ -55,7 +57,8 @@ const RESOURCES = [
   },
   {
     id: 'induccion',
-    title: 'Unidad 3 · Inducción y combinatoria',
+    short: 'Inducción',
+    title: 'Inducción y combinatoria',
     mark: 'Σ',
     description: 'Inducción matemática, Pascal, teorema del binomio, Hanoi y Fibonacci',
     videos: [
@@ -77,7 +80,8 @@ const RESOURCES = [
   },
   {
     id: 'complejos',
-    title: 'Unidad 4 · Números complejos',
+    short: 'Complejos',
+    title: 'Números complejos',
     mark: 'ℂ',
     description: 'Plano de Argand, fórmula de Euler, De Moivre, raíces y fasores',
     videos: [
@@ -99,7 +103,8 @@ const RESOURCES = [
   },
   {
     id: 'polinomios',
-    title: 'Unidad 5 · Polinomios reales',
+    short: 'Polinomios',
+    title: 'Polinomios reales',
     mark: 'P',
     description: 'División, Ruffini, algoritmo de Euclides, raíces e interpolación',
     videos: [
@@ -129,8 +134,8 @@ export function ReferenciasModule({ onNavigate }: { onNavigate: (route: RouteId)
   return (
     <div className="library">
       <header className="library-intro">
-        <h1>Biblioteca de Álgebra Superior Aplicada</h1>
-        <p>Repasa un concepto de FCCA 002 con un video y llévalo a la práctica en AlgebraPy.</p>
+        <h1>Biblioteca</h1>
+        <p>Repasa cada tema con un video seleccionado y llévalo directo a la práctica.</p>
       </header>
       <div className="library-filter" role="group" aria-label="Filtrar recursos por unidad">
         <button
@@ -140,14 +145,14 @@ export function ReferenciasModule({ onNavigate }: { onNavigate: (route: RouteId)
         >
           Todas
         </button>
-        {RESOURCES.map(({ id, title }) => (
+        {RESOURCES.map(({ id, short }) => (
           <button
             type="button"
             key={id}
             aria-pressed={selected === id}
             onClick={() => setSelected(id)}
           >
-            {title}
+            {short}
           </button>
         ))}
       </div>

@@ -14,9 +14,7 @@ export function ModuleHeading({
 }) {
   return (
     <div className="module-heading">
-      <div className="eyebrow">
-        {section} <span>/</span> Cuaderno de trabajo
-      </div>
+      <div className="eyebrow">{section}</div>
       <h1>{title}</h1>
       <p>{children}</p>
     </div>
@@ -110,7 +108,7 @@ export function StudyGuide({
   tip?: string;
 }) {
   return (
-    <details className="study-guide" open>
+    <details className="study-guide">
       <summary className="study-guide-summary">
         <span className="study-guide-badge" aria-hidden="true">
           Guía
