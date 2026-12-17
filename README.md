@@ -4,7 +4,7 @@
 
 **Aprende Álgebra Superior Aplicada paso a paso.** AlgebraPy es un cuaderno web interactivo pensado para estudiantes de la asignatura **Álgebra Superior Aplicada (FCCA 002)**: además de resolver ejercicios, te explica cómo plantear y resolver cada procedimiento en tu libreta.
 
-[Ver condiciones de uso](TERMINOS-DE-USO.md) · [Ver video promocional](docs/algebrapy-promo.mp4)
+[Ver condiciones de uso](TERMINOS-DE-USO.md)
 
 ![AlgebraPy en PC](docs/previews/desktop.jpg)
 
