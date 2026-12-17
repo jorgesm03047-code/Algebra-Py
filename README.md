@@ -42,7 +42,7 @@ Consulta las [condiciones breves de uso](TERMINOS-DE-USO.md).
 
 ## Autoría y licencia
 
-AlgebraPy fue creado por Jorge David Santos Marquez a partir de la arquitectura y diseño de LinearPy. El código y la documentación propios se ofrecen bajo la [Licencia de uso público no comercial](LICENSE): puedes usarlos, adaptarlos y compartirlos con atribución para fines educativos o no comerciales.
+AlgebraPy fue creado por Jorge David Santos Marquez a partir de la arquitectura y diseño de LinearPy. Contacto: [sm202533214@alm.buap.mx](mailto:sm202533214@alm.buap.mx). El código y la documentación propios se ofrecen bajo la [Licencia de uso público no comercial](LICENSE): puedes usarlos, adaptarlos y compartirlos con atribución para fines educativos o no comerciales.
 
 Si deseas ejecutar una copia local para colaborar o probar cambios (Node.js 24+):
 
